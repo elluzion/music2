@@ -1,8 +1,23 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
 	import Overlay from './ui/overlay.svelte';
 
 	let isScrolled = $state(false);
+	let hasInternalHistory = $state(false);
+
+	afterNavigate((navigation) => {
+		if (navigation.type !== 'enter') hasInternalHistory = true;
+	});
+
+	function goBack() {
+		if (hasInternalHistory) {
+			history.back();
+			return;
+		}
+
+		goto('/', { replaceState: true });
+	}
 
 	onMount(() => {
 		window.addEventListener('scroll', () => (isScrolled = window.scrollY > 16));
@@ -15,7 +30,7 @@
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<!-- svelte-ignore a11y_missing_attribute -->
 		<a
-			onclick={() => history.back()}
+			onclick={goBack}
 			class:bg-surface={isScrolled}
 			class:!px-3={isScrolled}
 			class="back-button cursor-pointer rounded-full p-2 px-0 text-sm font-medium text-secondary underline-offset-2 transition-all duration-300 hover:underline"
