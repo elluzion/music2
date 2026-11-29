@@ -145,9 +145,32 @@
 			300ms cubic-bezier(0.4, 0, 0.2, 1) both slide-from-left;
 	}
 
+	@keyframes back-button-in {
+		from {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
+
+	@keyframes back-button-out {
+		to {
+			opacity: 0;
+			transform: translateY(-4px);
+		}
+	}
+
 	::view-transition-group(back-button),
 	::view-transition-old(back-button),
 	::view-transition-new(back-button) {
 		animation: none;
+	}
+
+	/* The button only exists on one side when entering or leaving the home page. */
+	::view-transition-old(back-button):only-child {
+		animation: 120ms cubic-bezier(0.4, 0, 1, 1) both back-button-out;
+	}
+
+	::view-transition-new(back-button):only-child {
+		animation: 200ms cubic-bezier(0, 0, 0.2, 1) 90ms both back-button-in;
 	}
 </style>
