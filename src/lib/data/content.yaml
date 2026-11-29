@@ -13,6 +13,27 @@ socials:
   - platform: instagram
     href: https://instagram.com/elluzion.music
 releases:
+  - id: 66
+    title: YEAH (Elluzion Remix)
+    permalink: yeah-remix
+    description: null
+    genre: Trap
+    releaseDate: 2026-11-29
+    label: null
+    tempo: 140
+    key: F# Minor
+    artUrl: https://i1.sndcdn.com/artworks-5gUChxoE1TtBKEkZ-pYnDuQ-large.jpg
+    type: Remix
+    artists:
+      - Usher
+      - Ludacris
+      - Elluzion
+    audioUrl: /tracks/yeah-remix.mp3
+    hiddenBeforeRelease: true
+    streamLinks:
+      - https://soundcloud.com/elluzionmusic/yeah
+      - https://youtu.be/zzEW5D7yzuA
+    downloads: []
   - id: 65
     title: Training Season (Elluzion Remix)
     permalink: training-season-remix
