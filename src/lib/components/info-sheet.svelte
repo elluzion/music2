@@ -10,8 +10,13 @@
 
 	let { children, preview }: Props = $props();
 
+	const DURATION = 300;
+	const CONTENT_DELAY = 150;
+
 	let isMounted = $state(false);
 	let isExpanded = $state(false);
+	let isAnimating = $state(false);
+	let sheet = $state<HTMLDivElement>();
 	let previewContent = $state<HTMLDivElement>();
 	let content = $state<HTMLDivElement>();
 
@@ -20,51 +25,76 @@
 
 	let expandedClass = $derived(isExpanded ? 'expanded' : '');
 
+	let settleTimer: ReturnType<typeof setTimeout> | undefined;
+
 	//#region Public functions
 	export function toggleShow() {
-		updateContentHeight();
+		if (!isExpanded) updateContentHeight();
+
 		isExpanded = !isExpanded;
+		isAnimating = true;
+		clearTimeout(settleTimer);
+		// Reduced motion skips the transition, so this is the only signal.
+		settleTimer = setTimeout(settle, DURATION + CONTENT_DELAY + 200);
 	}
 	//#endregion
 
 	//#region Private functions
-	const previewContentWidth = () => {
-		return previewContent?.offsetWidth || 0;
-	};
-
-	const expandedContentHeight = () => {
-		return content?.offsetHeight || 0;
-	};
-
 	function updatePreviewWidth() {
+		if (isExpanded || isAnimating) return;
+
 		previewWidth =
-			previewContentWidth() /* Preview */ +
-			40 /* Expand Button width */ +
+			(previewContent?.offsetWidth || 0) /* Preview */ +
+			40 /* Button */ +
 			24 /* PaddingLeft */ +
 			8 /* PaddingRight */ +
 			16; /* Gap */
 	}
 
+	// In the pill the text wraps onto lines it won't use once open, so measure at the open width.
 	function updateContentHeight() {
-		expandedHeight = expandedContentHeight() /* Expanded Content */ + 8 /* PaddingBottom */ + 8; /* PaddingTop */
+		const probingSheet = isExpanded ? undefined : sheet;
+
+		probingSheet?.classList.add('measuring');
+		expandedHeight = (content?.offsetHeight || 0) + 16;
+		probingSheet?.classList.remove('measuring');
+	}
+
+	function measure() {
+		if (!isAnimating) updateContentHeight();
+	}
+
+	function settle(event?: TransitionEvent) {
+		if (event && (event.target !== sheet || !/^(width|height)$/.test(event.propertyName))) return;
+		if (!isAnimating) return;
+
+		clearTimeout(settleTimer);
+		isAnimating = false;
+		updatePreviewWidth();
+		updateContentHeight();
 	}
 	//#endregion
 
 	//#region Hook
 	onMount(() => {
-		// Reserve space below the footer so the floating sheet never covers it.
 		document.body.classList.add('has-info-sheet');
 		updatePreviewWidth();
+		updateContentHeight();
 
-		// Update content height on resize
-		window.onresize = updateContentHeight;
+		// Web fonts swap in after first paint and change the wrapping.
+		document.fonts?.ready.then(() => {
+			updatePreviewWidth();
+			measure();
+		});
 
-		// If component has been mounted, fade the container in
+		window.addEventListener('resize', measure);
 		isMounted = true;
 	});
 
 	onDestroy(() => {
-		if (typeof document === 'undefined') return;
+		clearTimeout(settleTimer);
+		if (typeof window === 'undefined') return;
+		window.removeEventListener('resize', measure);
 		document.body.classList.remove('has-info-sheet');
 	});
 	//#endregion
@@ -76,17 +106,19 @@
 		<!-- Info Sheet -->
 		<div
 			id="infoSheet"
+			bind:this={sheet}
+			class="{expandedClass} {isAnimating ? 'animating' : ''}"
 			style="
       {isExpanded ? '' : `width: ${previewWidth}px;`}
       {isExpanded ? `height: ${expandedHeight}px` : ''};
-      transition-delay: {isExpanded ? 0 : 150}ms"
-			class={expandedClass}
+      transition-delay: {isExpanded ? 0 : CONTENT_DELAY}ms"
+			ontransitionend={settle}
 		>
 			<!-- Content -->
 			<div
 				id="content"
 				bind:this={content}
-				style="opacity: {isExpanded ? 1 : 0}; transition-delay: {!isExpanded ? 0 : 150}ms;"
+				style="opacity: {isExpanded ? 1 : 0}; transition-delay: {!isExpanded ? 0 : CONTENT_DELAY}ms;"
 				class={expandedClass}
 			>
 				{@render children?.()}
@@ -97,7 +129,7 @@
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
 					id="previewContent"
-					style="transition-delay: {isExpanded ? 0 : 150}ms;"
+					style="transition-delay: {isExpanded ? 0 : CONTENT_DELAY}ms;"
 					class={expandedClass}
 					bind:this={previewContent}
 					onclick={() => {
@@ -123,10 +155,24 @@
 		@apply pointer-events-none fixed inset-0 z-40 flex h-dvh w-full items-end justify-center overflow-hidden p-4 transition-opacity delay-200 xs:p-6;
 	}
 	#infoSheet {
-		@apply glass pointer-events-auto flex h-14 items-end overflow-hidden rounded-[28px] border border-outline p-2 shadow-xl shadow-secondary/15 transition-all duration-300 dark:shadow-black/50;
+		@apply pointer-events-auto flex h-14 items-end overflow-hidden rounded-[28px] border border-outline glass p-2 shadow-xl shadow-secondary/15 transition-[width,height] duration-300 dark:shadow-black/50;
 
 		&.expanded {
 			@apply w-full md:w-125;
+		}
+
+		/* Forces the open width for the height read without touching the animated width. */
+		&.measuring {
+			min-width: min(100%, 31.25rem);
+		}
+
+		/* iOS re-samples the backdrop blur every frame of a resize, so swap it out while moving. */
+		@supports (-webkit-touch-callout: none) {
+			&.animating {
+				@apply backdrop-blur-none;
+				transform: translateZ(0);
+				background-color: --alpha(var(--color-surface) / 85%);
+			}
 		}
 	}
 
@@ -139,7 +185,8 @@
 	}
 
 	#previewContent {
-		@apply grow blur-none transition-all duration-200 select-none;
+		/* translate and filter: v4 uses the standalone properties for translate-y-5 and blur-md. */
+		@apply grow transition-[opacity,translate,filter] duration-200 select-none;
 
 		&.expanded {
 			@apply translate-y-5 opacity-0 blur-md;
