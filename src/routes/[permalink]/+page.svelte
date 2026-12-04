@@ -34,6 +34,8 @@
 	});
 
 	onDestroy(() => {
+		if (typeof document === 'undefined') return;
+
 		document.body.style.removeProperty('--color-primary');
 		document.body.style.removeProperty('--color-primary-hover');
 	});
