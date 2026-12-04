@@ -105,10 +105,9 @@
 	<div class="info-sheet-container" class:opacity-0={!isMounted} class:opacity-100={isMounted}>
 		<!-- Info Sheet -->
 		<div
-			id=""
 			bind:this={sheet}
 			class:animating={isAnimating}
-			class="{expandedClass} .info-sheet"
+			class="{expandedClass} info-sheet"
 			style:width={isExpanded ? null : `${previewWidth}px`}
 			style:height={isExpanded ? `${expandedHeight}px` : null}
 			style:transition-delay="{isExpanded ? 0 : CONTENT_DELAY}ms"
@@ -116,11 +115,11 @@
 		>
 			<!-- Content -->
 			<div
-				id="content"
+				id=""
 				bind:this={content}
 				style:opacity={isExpanded ? 1 : 0}
 				style:transition-delay="{isExpanded ? CONTENT_DELAY : 0}ms"
-				class={expandedClass}
+				class="content {expandedClass}"
 			>
 				{@render children?.()}
 			</div>
