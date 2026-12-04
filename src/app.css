@@ -21,7 +21,7 @@
 	--color-translucent-surface: #00000011;
 
 	--font-sans: 'Space Grotesk', sans-serif;
-	--font-sans2: 'Rubik', sans-serif;
+	--font-display: 'Rubik', sans-serif;
 	--font-mono: 'JetBrains Mono', monospace;
 
 	--breakpoint-xs: 400px;
@@ -88,23 +88,23 @@ html.lenis body {
 }
 
 h1 {
-	@apply py-4 font-sans2 text-5xl font-bold;
+	@apply py-4 font-display text-5xl font-bold;
 }
 
 h2 {
-	@apply py-3 font-sans2 text-3xl font-bold;
+	@apply py-3 font-display text-3xl font-bold;
 }
 
 h3 {
-	@apply py-2 font-sans2 text-2xl font-bold;
+	@apply py-2 font-display text-2xl font-bold;
 }
 
 h4 {
-	@apply py-2 font-sans2 text-xl font-semibold;
+	@apply py-2 font-display text-xl font-semibold;
 }
 
 h5 {
-	@apply py-1 font-sans2 text-lg font-medium;
+	@apply py-1 font-display text-lg font-medium;
 }
 
 p {

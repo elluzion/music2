@@ -20,7 +20,7 @@
 		<h2>Tools</h2>
 		{#each tools as tool (tool.href)}
 			<Card href={tool.href}>
-				<span class="pt-0 font-sans2 font-semibold">{tool.title}</span>
+				<span class="pt-0 font-display font-semibold">{tool.title}</span>
 				<p class="text-sm font-medium">{tool.description}</p>
 			</Card>
 		{/each}
