@@ -3,7 +3,6 @@
 	import Button from '#components/ui/button.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { dominantColor, hexToHue, quadrantColors } from '#lib/helpers/colors.js';
-	import { joinList } from '#lib/helpers/text.js';
 	import { page } from '$app/state';
 	import { onDestroy, onMount } from 'svelte';
 	import SongInfoSheet from './_components/song-info-sheet.svelte';
@@ -42,7 +41,7 @@
 
 		navigator.mediaSession.metadata = new MediaMetadata({
 			title: song.title,
-			artist: joinList(song.artists),
+			artist: song.artists.join(', '),
 			artwork: [
 				{
 					src: song.artUrl,
@@ -77,7 +76,7 @@
 			</div>
 			<div class="flex flex-col items-center gap-1 *:text-center">
 				<h2>{song.title}</h2>
-				<p class="font-medium">{joinList(song.artists)}</p>
+				<p class="font-medium">{song.artists.join(', ')}</p>
 			</div>
 		</div>
 		<!-- Player -->

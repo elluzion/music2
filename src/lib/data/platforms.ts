@@ -11,7 +11,6 @@ import {
 	IconBrandYoutube,
 	IconMusic
 } from '@tabler/icons-svelte';
-import { extractDomain } from '../helpers/text';
 
 export const PLATFORMS: Platform[] = [
 	{
@@ -118,7 +117,7 @@ export function resolvePlatform(query: string): Platform {
 		const platform = PLATFORMS.find((x) => query.includes(x.linkIncludes));
 
 		if (!platform) {
-			fallback.name = extractDomain(query) || fallback.name;
+			fallback.name = new URL(query).hostname || fallback.name;
 			return fallback;
 		}
 		return platform;

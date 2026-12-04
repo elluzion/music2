@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Button from '#components/ui/button.svelte';
 	import Slider from '#components/ui/slider.svelte';
-	import { secondsToString } from '#lib/helpers/misc.js';
+	import { formatDuration } from '#lib/helpers/date.ts';
 	import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
 	import { fade, scale } from 'svelte/transition';
 
@@ -126,7 +126,7 @@
 				</span>
 			</Button>
 			<span class="w-10 shrink-0 text-center font-mono text-sm font-bold text-secondary tabular-nums">
-				{secondsToString(Math.round(currentTime))}
+				{formatDuration(Math.round(currentTime))}
 			</span>
 			<Slider
 				class="grow"
@@ -138,7 +138,7 @@
 				bind:value={currentTime}
 			/>
 			<span class="w-10 shrink-0 text-center font-mono text-sm font-bold text-secondary tabular-nums"
-				>{secondsToString(Math.round(duration))}</span
+				>{formatDuration(Math.round(duration))}</span
 			>
 		</div>
 	{/if}

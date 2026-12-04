@@ -1,8 +1,9 @@
 <script lang="ts">
 	import Badge from '#components/ui/badge.svelte';
 	import PlayerWidget from '#lib/components/player-widget.svelte';
+	import { formatDuration } from '#lib/helpers/date.js';
 	import type { WaveformPeaks } from '../_lib/utils.js';
-	import { fileTypeLabel, formatChannels, formatDuration, formatFileSize } from '../_lib/utils.js';
+	import { fileTypeLabel, formatChannels, formatFileSize } from '../_lib/utils.js';
 	import Waveform from './waveform.svelte';
 
 	interface Props {

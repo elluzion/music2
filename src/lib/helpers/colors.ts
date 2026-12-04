@@ -54,10 +54,16 @@ export async function quadrantColors(img: HTMLImageElement | HTMLCanvasElement, 
 const rgbToHex = ([r, g, b]: [number, number, number]) =>
 	'#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
 
-async function getCanvasOfImage(img: HTMLImageElement, S = 64) {
+/**
+ * Get a canvas element containing the image, scaled to fit within a square of size S.
+ * @param img The source image element.
+ * @param size The maximum size of the canvas (default is 64).
+ * @returns A promise that resolves to the canvas element containing the scaled image.
+ */
+async function getCanvasOfImage(img: HTMLImageElement, size = 64) {
 	await img.decode();
 	const canvas = document.createElement('canvas');
-	const ratio = Math.min(S / img.naturalWidth, S / img.naturalHeight);
+	const ratio = Math.min(size / img.naturalWidth, size / img.naturalHeight);
 	canvas.width = Math.round(img.naturalWidth * ratio);
 	canvas.height = Math.round(img.naturalHeight * ratio);
 	const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
@@ -65,6 +71,13 @@ async function getCanvasOfImage(img: HTMLImageElement, S = 64) {
 	return canvas;
 }
 
+/**
+ * Perform k-means clustering on an array of RGB pixel values to find the dominant colors.
+ * @param pixels An array of RGB pixel values, where each pixel is represented as an array of three numbers [R, G, B].
+ * @param k The number of dominant colors to find.
+ * @param iterations The number of iterations to run the k-means algorithm.
+ * @returns An array of the dominant colors in hex format.
+ */
 function kmeans(pixels: number[][], k: number, iterations = 12) {
 	const centers = Array.from({ length: k }, (_, i) => [...pixels[Math.floor(((i + 0.5) * pixels.length) / k)]]);
 	const counts = new Array(k).fill(0);
