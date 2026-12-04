@@ -2,7 +2,7 @@
 	import Button from '#components/common/button.svelte';
 	import PlayerWidget from '#components/player-widget.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
-	import { dominantColor, hexToHue, quadrantColors } from '#lib/helpers/colors.js';
+	import { dominantColor, hexToHue } from '#lib/helpers/colors.js';
 	import { page } from '$app/state';
 	import { onDestroy, onMount } from 'svelte';
 	import SongInfoSheet from './_components/song-info-sheet.svelte';
@@ -18,19 +18,24 @@
 	onMount(async () => {
 		if (!data.song) {
 			window.location.href = '/';
+			return;
 		}
 
 		if (!artImg) return;
-		const mainColor = await dominantColor(artImg, 1);
-		const quadColors = await quadrantColors(artImg, 1);
-		const [topLeft, topRight, bottomLeft, bottomRight] = quadColors.map((c) => c[0] + '23');
-		const accent = `hsl(${hexToHue(mainColor)}, 30%, 65%)`;
-		const style = `--tl: ${topLeft}; --tr: ${topRight}; --bl: ${bottomLeft}; --br: ${bottomRight}; --color-primary: ${accent}; --color-primary-hover: ${accent};`;
-		document.body.setAttribute('style', style);
+
+		try {
+			let artColor = await dominantColor(artImg, 1);
+			artColor = `hsl(${hexToHue(artColor)} 50% 60%)`;
+			document.body.style.setProperty('--color-primary', artColor);
+			document.body.style.setProperty('--color-primary-hover', artColor);
+		} catch {
+			// The artwork may not be CORS-readable; leave the page unthemed.
+		}
 	});
 
 	onDestroy(() => {
-		document.body.removeAttribute('style');
+		document.body.style.removeProperty('--color-primary');
+		document.body.style.removeProperty('--color-primary-hover');
 	});
 
 	// Keep the OS media controls in sync when navigating between releases,
@@ -81,7 +86,7 @@
 		</div>
 		<!-- Player -->
 		{#if song.fileUrl}
-			<PlayerWidget background={'translucent'} fileUrl={song.fileUrl} />
+			<PlayerWidget fileUrl={song.fileUrl} />
 		{/if}
 		<!-- Links -->
 		<div class="flex w-full flex-col gap-2">
@@ -89,7 +94,7 @@
 				<Button
 					variant="surface"
 					style="color: {link.foregroundColor === 'light' ? 'var(--color-onBackground)' : link.color}"
-					class="flex h-14! w-full items-center justify-center gap-2 bg-translucent-surface! font-medium"
+					class="flex h-14! w-full items-center justify-center gap-2 font-medium"
 					hoverAnim
 					onclick={() => window.open(song.streamLinks[i], '_blank')}
 				>
@@ -102,35 +107,3 @@
 		<SongInfoSheet {song} />
 	</div>
 {/if}
-
-<style>
-	:global(body) {
-		&::before,
-		&::after {
-			content: '';
-			position: fixed;
-			inset: 0;
-			z-index: -1;
-			pointer-events: none;
-		}
-
-		&::before {
-			background: linear-gradient(
-				in oklab to right,
-				var(--tl, var(--color-background)),
-				var(--tr, var(--color-background))
-			);
-		}
-
-		&::after {
-			background: linear-gradient(
-				in oklab to right,
-				var(--bl, var(--color-background)),
-				var(--br, var(--color-background))
-			);
-			-webkit-mask-image: linear-gradient(to bottom, transparent, black);
-			mask-image: linear-gradient(to bottom, transparent, black);
-		}
-		background: linear-gradient(in oklab to right, var(--tl), var(--tr));
-	}
-</style>

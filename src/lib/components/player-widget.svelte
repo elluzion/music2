@@ -9,12 +9,11 @@
 		fileUrl?: string;
 		file?: File;
 		frame?: boolean;
-		background?: 'translucent' | 'surface';
 		/** Playback progress from 0 to 1, bound back to the parent. */
 		progress?: number;
 	}
 
-	let { fileUrl, file, frame = true, background = 'surface', progress = $bindable(0) }: Props = $props();
+	let { fileUrl, file, frame = true, progress = $bindable(0) }: Props = $props();
 
 	let audioItem = $state<HTMLAudioElement>();
 
@@ -101,8 +100,7 @@
 <div
 	class="flex w-full items-center rounded-full"
 	class:h-14={frame}
-	class:bg-surface={frame && background === 'surface'}
-	class:bg-translucent-surface={frame && background === 'translucent'}
+	class:bg-surface={frame}
 	class:p-2={frame}
 	class:pr-6={frame}
 >

@@ -32,6 +32,8 @@ export async function quadrantColors(img: HTMLImageElement | HTMLCanvasElement, 
 	const result = [];
 	const width = canvas.width;
 	const height = canvas.height;
+	const sourceWidth = img instanceof HTMLCanvasElement ? img.width : img.naturalWidth;
+	const sourceHeight = img instanceof HTMLCanvasElement ? img.height : img.naturalHeight;
 	for (const [qx, qy] of [
 		[0, 0], // top-left
 		[1, 0], // top-right
@@ -39,7 +41,17 @@ export async function quadrantColors(img: HTMLImageElement | HTMLCanvasElement, 
 		[1, 1] // bottom-right
 	]) {
 		ctx.clearRect(0, 0, width, height);
-		ctx.drawImage(img, (qx * width) / 2, (qy * height) / 2, width / 2, height / 2, 0, 0, width, height);
+		ctx.drawImage(
+			img,
+			(qx * sourceWidth) / 2,
+			(qy * sourceHeight) / 2,
+			sourceWidth / 2,
+			sourceHeight / 2,
+			0,
+			0,
+			width,
+			height
+		);
 		const data = ctx.getImageData(0, 0, width, height).data;
 
 		const pixels = [];
