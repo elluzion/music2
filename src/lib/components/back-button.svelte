@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
-	import Overlay from './ui/overlay.svelte';
+	import { onMount } from 'svelte';
+	import Overlay from './common/overlay.svelte';
 
 	let isScrolled = $state(false);
 	let hasInternalHistory = $state(false);

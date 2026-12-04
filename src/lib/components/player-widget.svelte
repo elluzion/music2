@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Button from '#components/ui/button.svelte';
-	import Slider from '#components/ui/slider.svelte';
 	import { formatDuration } from '#lib/helpers/date.ts';
 	import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
 	import { fade, scale } from 'svelte/transition';
+	import Button from './common/button.svelte';
+	import Slider from './common/slider.svelte';
 
 	interface Props {
 		fileUrl?: string;

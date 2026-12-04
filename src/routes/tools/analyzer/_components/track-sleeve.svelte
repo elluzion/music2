@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Badge from '#components/ui/badge.svelte';
+	import Badge from '#components/common/badge.svelte';
 	import PlayerWidget from '#lib/components/player-widget.svelte';
 	import { formatDuration } from '#lib/helpers/date.js';
 	import type { WaveformPeaks } from '../_lib/utils.js';

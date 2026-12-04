@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Card from '#components/ui/card.svelte';
+	import Card from '#components/common/card.svelte';
 
 	const tools: { title: string; description: string; href: string }[] = [
 		{

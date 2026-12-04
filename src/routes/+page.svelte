@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ChevronSelect from '#components/chevron-select.svelte';
-	import Badge from '#components/ui/badge.svelte';
+	import Badge from '#components/common/badge.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { storedState } from '#lib/state/stored-state.svelte.js';
 	import { IconLayoutGrid, IconList, IconPlaylistAdd } from '@tabler/icons-svelte';

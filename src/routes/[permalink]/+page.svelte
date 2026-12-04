@@ -1,6 +1,6 @@
 <script lang="ts">
+	import Button from '#components/common/button.svelte';
 	import PlayerWidget from '#components/player-widget.svelte';
-	import Button from '#components/ui/button.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { dominantColor, hexToHue, quadrantColors } from '#lib/helpers/colors.js';
 	import { page } from '$app/state';
