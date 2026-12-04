@@ -44,9 +44,9 @@
 {#if page.url.pathname !== '/'}
 	<BackButton />
 {/if}
-<div id="pageWrapper">
+<div class="page-wrapper">
 	<slot></slot>
-	<footer id="siteFooter">
+	<footer class="site-footer">
 		<p class="footer-text">
 			<span>© {new Date().getFullYear()} &lt;elluzion/&gt;;</span>
 			<ThemeToggle />
@@ -60,16 +60,16 @@
 <style lang="postcss">
 	@reference '../app.css';
 
-	#pageWrapper {
+	.page-wrapper {
 		@apply flex min-h-dvh w-full flex-col px-4;
 	}
 
-	#siteFooter {
+	.site-footer {
 		@apply mt-auto flex w-full items-center justify-center py-5;
 	}
 
-	:global(body.has-info-sheet) #siteFooter {
-		@apply mb-[88px];
+	:global(body.has-info-sheet) .site-footer {
+		@apply mb-22;
 	}
 
 	.footer-text {
@@ -77,8 +77,8 @@
 	}
 
 	@media (min-width: 600px) {
-		#pageWrapper {
-			@apply ml-[50vw] max-w-[600px] -translate-x-1/2 px-0;
+		.page-wrapper {
+			@apply ml-[50vw] max-w-150 -translate-x-1/2 px-0;
 		}
 	}
 

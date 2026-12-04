@@ -101,21 +101,6 @@ export function fileTypeLabel(file: File) {
 	return extension ? extension.toUpperCase() : file.type || 'Audio';
 }
 
-export function formatDuration(seconds: number) {
-	if (!Number.isFinite(seconds) || seconds <= 0) return '—';
-
-	const rounded = Math.round(seconds);
-	const hours = Math.floor(rounded / 3600);
-	const minutes = Math.floor((rounded % 3600) / 60);
-	const remainingSeconds = rounded % 60;
-
-	if (hours > 0) {
-		return `${hours}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
-	}
-
-	return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-}
-
 export function formatFileSize(bytes: number) {
 	if (bytes < 1024) return `${bytes} B`;
 	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;

@@ -1,6 +1,6 @@
 <script lang="ts">
+	import Badge from '#components/common/badge.svelte';
 	import InfoSheet from '#components/info-sheet.svelte';
-	import Badge from '#components/ui/badge.svelte';
 	import { formatDate } from '#lib/helpers/date.js';
 	import type { Song } from '#lib/types/song.js';
 	import DownloadBadge from './download-badge.svelte';

@@ -1,9 +1,8 @@
 <script lang="ts">
 	import ChevronSelect from '#components/chevron-select.svelte';
-	import Badge from '#components/ui/badge.svelte';
-	import { joinList } from '#helpers/text.js';
+	import Badge from '#components/common/badge.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
-	import { storedState } from '#lib/helpers/localstore.svelte.js';
+	import { storedState } from '#lib/state/stored-state.svelte.js';
 	import { IconLayoutGrid, IconList, IconPlaylistAdd } from '@tabler/icons-svelte';
 	import { blur } from 'svelte/transition';
 
@@ -86,7 +85,7 @@
 						<div class="song-item-text">
 							<h5>{song.title}</h5>
 							<p>
-								{joinList(song.artists)}
+								{song.artists.join(', ')}
 								<Badge variant="surfaceVariant">{song.genre}</Badge>
 							</p>
 						</div>
@@ -104,7 +103,7 @@
 						<div class="song-item-text">
 							<h5>{song.title}</h5>
 							<p>
-								{joinList(song.artists)}
+								{song.artists.join(', ')}
 							</p>
 						</div>
 					</a>
