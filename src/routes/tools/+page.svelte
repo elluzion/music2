@@ -6,11 +6,6 @@
 			title: 'Audio analyzer',
 			description: 'Get key, tempo and loudness from an audio file',
 			href: '/tools/analyzer'
-		},
-		{
-			title: 'SoundCloud downloader',
-			description: 'Download public Soundcloud tracks',
-			href: 'https://tools.elluzion.space/downloader'
 		}
 	];
 </script>
