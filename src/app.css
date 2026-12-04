@@ -18,6 +18,7 @@
 	--color-onSurface: #2e2e33;
 	--color-surfaceVariant: #ede7e4;
 	--color-outline: #eae4e2;
+	--color-translucent-surface: #00000011;
 
 	--font-sans: 'Space Grotesk', sans-serif;
 	--font-sans2: 'Rubik', sans-serif;
@@ -46,10 +47,11 @@ html.dark {
 	--color-onSurface: #ededee;
 	--color-surfaceVariant: #212125;
 	--color-outline: #272731;
+	--color-translucent-surface: #ffffff11;
 }
 
 body {
-	@apply bg-background text-onBackground;
+	@apply bg-background text-onBackground transition-colors duration-300;
 }
 
 ::selection {

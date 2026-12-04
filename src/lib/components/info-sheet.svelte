@@ -165,15 +165,6 @@
 		&.measuring {
 			min-width: min(100%, 31.25rem);
 		}
-
-		/* iOS re-samples the backdrop blur every frame of a resize, so swap it out while moving. */
-		@supports (-webkit-touch-callout: none) {
-			&.animating {
-				@apply backdrop-blur-none;
-				transform: translateZ(0);
-				background-color: --alpha(var(--color-surface) / 85%);
-			}
-		}
 	}
 
 	#preview {
