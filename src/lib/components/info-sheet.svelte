@@ -102,35 +102,35 @@
 
 <Overlay>
 	<!-- Info Sheet Container -->
-	<div id="infoSheetContainer" class={isMounted ? 'opacity-100' : 'opacity-0'}>
+	<div class="info-sheet-container" class:opacity-0={!isMounted} class:opacity-100={isMounted}>
 		<!-- Info Sheet -->
 		<div
-			id="infoSheet"
+			id=""
 			bind:this={sheet}
-			class="{expandedClass} {isAnimating ? 'animating' : ''}"
-			style="
-      {isExpanded ? '' : `width: ${previewWidth}px;`}
-      {isExpanded ? `height: ${expandedHeight}px` : ''};
-      transition-delay: {isExpanded ? 0 : CONTENT_DELAY}ms"
+			class:animating={isAnimating}
+			class="{expandedClass} .info-sheet"
+			style:width={isExpanded ? null : `${previewWidth}px`}
+			style:height={isExpanded ? `${expandedHeight}px` : null}
+			style:transition-delay="{isExpanded ? 0 : CONTENT_DELAY}ms"
 			ontransitionend={settle}
 		>
 			<!-- Content -->
 			<div
 				id="content"
 				bind:this={content}
-				style="opacity: {isExpanded ? 1 : 0}; transition-delay: {!isExpanded ? 0 : CONTENT_DELAY}ms;"
+				style:opacity={isExpanded ? 1 : 0}
+				style:transition-delay="{isExpanded ? CONTENT_DELAY : 0}ms"
 				class={expandedClass}
 			>
 				{@render children?.()}
 			</div>
 			<!-- Preview -->
-			<div id="preview" class={expandedClass}>
+			<div class={'preview ' + expandedClass}>
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
 				<div
-					id="previewContent"
 					style="transition-delay: {isExpanded ? 0 : CONTENT_DELAY}ms;"
-					class={expandedClass}
+					class={'preview-content ' + expandedClass}
 					bind:this={previewContent}
 					onclick={() => {
 						if (!isExpanded) toggleShow();
@@ -150,11 +150,10 @@
 	@reference '../../app.css';
 
 	/* Info Sheet */
-
-	#infoSheetContainer {
+	.info-sheet-container {
 		@apply pointer-events-none fixed inset-0 z-40 flex h-dvh w-full items-end justify-center overflow-hidden p-4 transition-opacity delay-200 xs:p-6;
 	}
-	#infoSheet {
+	.info-sheet {
 		@apply pointer-events-auto flex h-14 items-end overflow-hidden rounded-[28px] border border-outline glass p-2 shadow-xl shadow-secondary/15 transition-[width,height] duration-300 dark:shadow-black/50;
 
 		&.expanded {
@@ -167,7 +166,7 @@
 		}
 	}
 
-	#preview {
+	.preview {
 		@apply flex w-full items-center gap-4 pl-4;
 
 		&.expanded {
@@ -175,7 +174,7 @@
 		}
 	}
 
-	#previewContent {
+	.preview-content {
 		/* translate and filter: v4 uses the standalone properties for translate-y-5 and blur-md. */
 		@apply grow transition-[opacity,translate,filter] duration-200 select-none;
 
@@ -184,7 +183,7 @@
 		}
 	}
 
-	#content {
+	.content {
 		@apply pointer-events-none absolute flex h-min flex-col gap-2 p-4 transition-opacity duration-300 select-none;
 		@apply w-[calc(100%-32px-16px)] xs:w-[calc(100%-48px-16px)] md:w-121;
 
