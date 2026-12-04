@@ -3,6 +3,7 @@
 	import PlayerWidget from '#components/player-widget.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { dominantColor, hexToHue } from '#lib/helpers/colors.js';
+	import { theme } from '#lib/state/theme.svelte.js';
 	import { page } from '$app/state';
 	import { onDestroy, onMount } from 'svelte';
 	import SongInfoSheet from './_components/song-info-sheet.svelte';
@@ -93,14 +94,18 @@
 		<!-- Links -->
 		<div class="flex w-full flex-col gap-2">
 			{#each streamLinks as link, i (link.id)}
+				{@const color =
+					(link.color == '#ffffff' && !theme.isDark) || (link.color == '#000000' && theme.isDark)
+						? 'currentColor'
+						: link.color}
 				<Button
 					variant="surface"
-					style="color: {link.foregroundColor === 'light' ? 'var(--color-onBackground)' : link.color}"
+					style="color: {color}"
 					class="flex h-14! w-full items-center justify-center gap-2 font-medium"
 					hoverAnim
 					onclick={() => window.open(song.streamLinks[i], '_blank')}
 				>
-					<link.icon size={20} color={link.foregroundColor === 'light' ? 'currentColor' : link.color} />
+					<link.icon size={20} {color} />
 					{link.name}
 				</Button>
 			{/each}

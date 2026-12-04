@@ -1,17 +1,15 @@
 <script lang="ts">
-	function toggleTheme() {
-		const root = document.documentElement;
-		const isDark = root.classList.toggle('dark');
-
-		try {
-			localStorage.setItem('theme', isDark ? 'dark' : 'light');
-		} catch {
-			// Storage can be unavailable (private mode). The class alone still works.
-		}
-	}
+	import { theme } from '#lib/state/theme.svelte.js';
 </script>
 
-<button type="button" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode" onclick={toggleTheme}>
+<button
+	type="button"
+	class="theme-toggle"
+	aria-label="Toggle dark mode"
+	aria-pressed={theme.isDark}
+	title="Toggle dark mode"
+	onclick={() => theme.toggle()}
+>
 	<span class="thumb"></span>
 	<span class="option option-light">light</span>
 	<span class="option option-dark">dark</span>

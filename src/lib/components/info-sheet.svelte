@@ -153,7 +153,7 @@
 		@apply pointer-events-none fixed inset-0 z-40 flex h-dvh w-full items-end justify-center overflow-hidden p-4 transition-opacity delay-200 xs:p-6;
 	}
 	.info-sheet {
-		@apply pointer-events-auto flex h-14 items-end overflow-hidden rounded-[28px] border border-outline glass p-2 shadow-xl shadow-secondary/15 transition-[width,height] duration-300 dark:shadow-black/50;
+		@apply pointer-events-auto flex h-14.5 items-end overflow-hidden rounded-[28px] border border-outline glass p-2 shadow-xl shadow-secondary/10 transition-[width,height] duration-300 dark:shadow-black/50;
 
 		&.expanded {
 			@apply w-full md:w-125;
@@ -166,7 +166,7 @@
 	}
 
 	.preview {
-		@apply flex w-full items-center gap-4 pl-4;
+		@apply flex w-full shrink-0 items-center justify-between gap-4 pl-2;
 
 		&.expanded {
 			@apply justify-end;
