@@ -277,7 +277,7 @@
 	}
 
 	.mini-play {
-		@apply absolute -right-2 -bottom-2 flex h-10 w-10 items-center justify-center rounded-full bg-surface shadow-md;
+		@apply absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-surface shadow-md;
 		@apply transition-transform duration-200 ease-out hover:scale-105 active:scale-95;
 
 		color: hsl(var(--player-hue, 348) 42% 38%);
