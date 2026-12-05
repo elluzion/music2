@@ -227,7 +227,7 @@
 	@reference '../../app.css';
 
 	.player-dock {
-		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-4 xs:p-6;
+		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 transition-colors duration-300 xs:p-6;
 	}
 
 	.player-card {
