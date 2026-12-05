@@ -88,7 +88,7 @@
 
 				<div class="pointer-events-none relative z-10 flex w-full items-center gap-3">
 					<div class="relative shrink-0">
-						<img src={player.track.artUrl} alt="" class="h-16 w-16 rounded-xl object-cover" />
+						<img src={player.track.artUrl} alt="" class="h-12 w-12 rounded-lg object-cover" />
 						<button
 							type="button"
 							class="mini-play pointer-events-auto"
@@ -242,7 +242,7 @@
 	}
 
 	.player-card {
-		@apply pointer-events-auto relative h-20 w-full max-w-125 overflow-hidden rounded-[28px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
+		@apply pointer-events-auto relative h-16 w-full max-w-125 overflow-hidden rounded-[28px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
 
 		background-color: hsl(var(--player-hue, 348) 34% 42%);
 		transition:
@@ -261,7 +261,7 @@
 	}
 
 	.mini {
-		@apply relative flex h-16 items-center transition-[opacity,translate] duration-200;
+		@apply relative flex h-12 items-center transition-[opacity,translate] duration-200;
 	}
 
 	.mini.is-hidden {
@@ -277,7 +277,7 @@
 	}
 
 	.mini-play {
-		@apply absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-surface shadow-md;
+		@apply absolute inset-0 m-auto flex h-9 w-9 items-center justify-center rounded-full bg-surface shadow-md;
 		@apply transition-transform duration-200 ease-out hover:scale-105 active:scale-95;
 
 		color: hsl(var(--player-hue, 348) 42% 38%);
