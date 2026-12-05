@@ -114,16 +114,15 @@
 					<Button
 						variant="primary"
 						rounded
-						class="flex h-10! items-center justify-center gap-2 px-3!"
+						size="icon"
 						hoverAnim
+						aria-label={isPlaying ? 'Pause' : 'Play'}
 						onclick={togglePlay}
 					>
 						{#if isPlaying}
 							<IconPlayerPause size={16} />
-							Pause
 						{:else}
 							<IconPlayerPlay size={16} />
-							Play
 						{/if}
 					</Button>
 				{/if}

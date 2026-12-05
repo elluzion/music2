@@ -314,7 +314,7 @@ The signature list unit: 80px tall, 16px gap, 80px square cover at 8px radius. T
 
 ### Song Metadata
 
-A wrap of pills beneath the release title: a rose **Play** control, a rose **Download** control when download links exist, then surface chips for release date, BPM, key, genre and label (falling back to "Self-released"). The chips are 40px tall, fully round, filled white, and set in 14px Space Grotesk at 500 in Warm Ash. The emoji glyphs are part of the label, not separate icons.
+A wrap of pills beneath the release title: a rose round play button with only the play/pause glyph, a rose **Download** control when download links exist, then surface chips for release date, BPM, key, genre and label (falling back to "Self-released"). The chips are 40px tall, fully round, filled white, and set in 14px Space Grotesk at 500 in Warm Ash. The emoji glyphs are part of the label, not separate icons.
 
 ### Select (View Switcher)
 
