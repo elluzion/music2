@@ -20,12 +20,6 @@
 	let isCurrentTrack = $derived(player.track?.id === song?.id);
 	let isPlaying = $derived(isCurrentTrack && player.isPlaying);
 
-	// The layout keeps the player mounted, so a different release simply swaps
-	// the source. Re-opening the current release leaves playback alone.
-	$effect(() => {
-		if (song?.fileUrl) player.setSong(song);
-	});
-
 	// Tint the page and the player from the artwork. The player stores the hue
 	// itself so it keeps the album colour on other pages.
 	$effect(() => {
@@ -60,24 +54,6 @@
 
 		document.body.style.removeProperty('--color-primary');
 		document.body.style.removeProperty('--color-primary-hover');
-	});
-
-	// Keep the OS media controls in sync when navigating between releases,
-	// where the page component is reused instead of remounted.
-	$effect(() => {
-		if (!song) return;
-		if (!('mediaSession' in navigator) || !navigator.mediaSession) return;
-
-		navigator.mediaSession.metadata = new MediaMetadata({
-			title: song.title,
-			artist: song.artists.join(', '),
-			artwork: [
-				{
-					src: song.artUrl,
-					type: 'image/png'
-				}
-			]
-		});
 	});
 
 	function togglePlay() {

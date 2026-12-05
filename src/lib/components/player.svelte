@@ -29,6 +29,20 @@
 		}
 	});
 
+	// The OS media controls describe the loaded track, not the page beneath,
+	// so they only change when the player actually takes a new release.
+	$effect(() => {
+		const track = player.track;
+		if (!track || typeof navigator === 'undefined') return;
+		if (!('mediaSession' in navigator) || !navigator.mediaSession) return;
+
+		navigator.mediaSession.metadata = new MediaMetadata({
+			title: track.title,
+			artist: track.artists,
+			artwork: [{ src: track.artUrl, type: 'image/png' }]
+		});
+	});
+
 	// Follow the playhead every frame so the slider glides instead of stepping
 	// four times a second with `timeupdate`.
 	$effect(() => {
