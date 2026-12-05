@@ -147,7 +147,7 @@ Elluzion's site is a producer's release archive laid out like the back of a reco
 
 The personality is quiet, tactile and a little analog. Surfaces are flat and tone-separated rather than outlined; floating elements are full pills that hover above the paper like a record lifted off a platter. Saturated color is rationed: the pastel about-card and the platform-colored social tiles are fixed brand artifacts, and the rose accent marks only the action that matters in a given view. Nothing shouts; the work is meant to feel like a shelf you can browse with one thumb.
 
-The layout is deliberately single-column at every size. On wide screens the same mobile shelf is centered at a fixed 600px rather than expanding into a dashboard, preserving the intimacy of the phone composition. Motion is restrained: a 300ms settle on hover, a 30px horizontal slide between pages, and a sheet that grows from a pill into a card.
+The layout is deliberately single-column at every size. On wide screens the same mobile shelf is centered at a fixed 600px rather than expanding into a dashboard, preserving the intimacy of the phone composition. Motion is restrained: a 300ms settle on hover, a 30px horizontal slide between pages, and a player that grows from a bar into a card.
 
 **Key Characteristics:**
 
@@ -174,7 +174,7 @@ A warm, low-chroma palette built from paper, ash and a single dusty-rose accent,
 ### Neutral
 
 - **Paper** (`#f6f4f3`): The light page ground. A warm off-white, never pure white; body text and the site shell sit on it.
-- **White Surface** (`#ffffff`): Raised cards, stream-link buttons, the player bar, dropdown menus and the info sheet. Apart from the Apple Music brand tile, white appears only as a surface above the paper.
+- **White Surface** (`#ffffff`): Raised cards, stream-link buttons, the inline player bar, dropdown menus and the song player's controls. Apart from the Apple Music brand tile, white appears only as a surface above the paper.
 - **Pale Stone** (`#ede7e4`): Quiet fills for genre badges and the uploader's rest state.
 - **Smoked Charcoal** (`#2e2e33`): Primary text in the light theme, with a faint violet cast that keeps it from feeling brown. `on-surface` resolves to the same value.
 - **Selection** (`black/10` light, `white/20` dark): Text selection is a quiet neutral wash; it never borrows the rose accent.
@@ -228,19 +228,19 @@ A single column at every viewport width. The shell is `flex min-h-dvh w-full fle
 
 At 600px and wider the column becomes exactly 600px and stays centered on the viewport (`ml-[50vw]`, `max-w-[600px]`, `-translate-x-1/2`) instead of expanding. This is the defining layout decision: desktop is the phone shelf, centered, not a multi-column dashboard.
 
-- **Breakpoints:** `xs` 400px (info-sheet padding), shell switch at 600px, `md` 768px (song grid columns, expanded sheet width).
+- **Breakpoints:** `xs` 400px (player padding), shell switch at 600px, `md` 768px (song grid columns, expanded player width).
 - **Release list:** vertical 80px rows — 80×80 cover art at 8px radius, 16px gap, title and a 14px artist line with an inline genre badge.
 - **Release grid:** 2 columns on mobile, 3 at `md`, with 24px column gaps and 36px row gaps; cover art fills the tile at 16px radius; captions are centered.
-- **Fixed chrome:** `<< go back` at the top-left with 16px padding; the info sheet floats at the bottom center with 16px padding (24px at `xs`) and caps at 500px when expanded.
+- **Fixed chrome:** `<< go back` at the top-left with 16px padding; the song player floats at the bottom center with 16px padding (24px at `xs`) and caps at 500px. It stays mounted across routes, so playback continues while the page changes.
 - **Page rhythm:** 16px between major blocks; 4/8/12px inside cards and control clusters; 20–24px card padding; generous separation above the footer, which is pushed to the bottom with `mt-auto`.
 
 ## Elevation & Depth
 
-Depth is tonal, not outlined. A white card on paper reads as raised because of the value step; on dark, Carbon on Ink Black does the same. There is a single shadow vocabulary, expressed in two theme values, and it belongs only to things that float above the page: the expanding info sheet and the select menu.
+Depth is tonal, not outlined. A white card on paper reads as raised because of the value step; on dark, Carbon on Ink Black does the same. There is a single shadow vocabulary, expressed in two theme values, and it belongs only to things that float above the page: the song player and the select menu.
 
 ### Shadow Vocabulary
 
-- **Floating, light** (`box-shadow: 0 20px 25px -5px rgb(144 124 124 / 0.15), 0 8px 10px -6px rgb(144 124 124 / 0.15)`): Dropdown menus and the info sheet. The shadow is tinted with Warm Ash, not black, so it reads as warmth under the element.
+- **Floating, light** (`box-shadow: 0 20px 25px -5px rgb(144 124 124 / 0.15), 0 8px 10px -6px rgb(144 124 124 / 0.15)`): Dropdown menus and the song player. The shadow is tinted with Warm Ash, not black, so it reads as warmth under the element.
 - **Floating, dark** (`box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.5)`): The same elements in the dark theme, where the tint would disappear.
 
 Hover is not a lift: buttons brighten with `filter: brightness(1.1)` and linked cards scale to 98%. The uploader's only ring is an inset hairline (`ring-1 ring-surfaceVariant`), and the theme toggle's only border is `1px secondary/25`.
@@ -253,7 +253,7 @@ Hover is not a lift: buttons brighten with `filter: brightness(1.1)` and linked 
 
 ## Shapes
 
-Content is rounded, chrome is fully round. Cards, menus, uploaders and grid tiles use 16px corners; the hero cover art uses 24px; the floating info sheet uses 28px; menu options use 6px. Everything that floats or is a control with no intrinsic rectangle — badges, icon buttons, the player bar, social tiles, the theme toggle, the slider thumb — is a full pill (`9999px`). Buttons and square thumbnails sit at 8px.
+Content is rounded, chrome is fully round. Cards, menus, uploaders and grid tiles use 16px corners; the hero cover art uses 24px; the song player uses 28px; menu options use 6px. Everything that floats or is a control with no intrinsic rectangle — badges, icon buttons, the player bar, social tiles, the theme toggle, the slider thumb — is a full pill (`9999px`). Buttons and square thumbnails sit at 8px.
 
 Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle and inset 1px rings on the uploader and error panel. Cards have no stroke. The wordmark is an SVG mask filled with the current text color, so it flips between charcoal and off-white with the theme instead of shipping a second asset.
 
@@ -269,7 +269,7 @@ Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle 
 - **Primary:** Dusty Rose fill, warm off-white label, 16px Space Grotesk. Used for playback and the single main action.
 - **Secondary:** Warm Ash fill with off-white label; used when a second action must sit beside a primary one.
 - **Surface:** White fill with charcoal label; used for stream links (at 56px height and full width) and for utility actions such as "Copy results".
-- **Icon:** 40px circle in Dusty Rose with an off-white glyph; the play control and the info-sheet chevron.
+- **Icon:** 40px circle in Dusty Rose with an off-white glyph; the play control. The song player's expand and mute controls are borderless 36px ghost buttons that pick up the player's text colour.
 - **Hover / Focus:** `brightness(1.1)` on hover, optional `scale(0.97)` on press when marked `hoverAnim`; focus is a 2px rose ring at 60% opacity.
 - **Ghost:** There is no ghost variant; text-only actions are plain links in Warm Ash with an underline on hover.
 
@@ -304,15 +304,17 @@ Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle 
 
 ### Player
 
-A full-width white pill, 56px tall, with 8px padding and 24px right padding. The circular rose play/pause button anchors the left; current and total time are 14px mono bold in Warm Ash; the slider fills the middle. The bar only appears once metadata loads, fading in over 50ms.
+**Inline (analyzer):** A full-width white pill, 56px tall, with 8px padding and 24px right padding. The circular rose play/pause button anchors the left; current and total time are 14px mono bold in Warm Ash; the slider fills the middle. The bar only appears once metadata loads, fading in over 50ms.
+
+**Song player:** A bottom-centered 500px card, tinted from the current artwork's dominant hue rather than the fixed rose. Collapsed at 80px, it shows a 64px cover with an overlapping circular play button, the title and artist, and a mute control. Expanded at 192px, a 96px cover and the same labels sit above a control row with a 56px play button, current time, slider, total time and mute. Height animates over 320ms and the two states cross-fade over 200ms. The player is rendered in the root layout, so it stays mounted and keeps playing while the page changes; the hue is held with the track so other pages keep the album's colour. It is one of only two elements, with the select menu, that may cast a shadow.
 
 ### Song Row
 
 The signature list unit: 80px tall, 16px gap, 80px square cover at 8px radius. The title is 18px Rubik at 500; beneath it, the artist line is 14px Space Grotesk at 500 in Warm Ash with an inline genre badge. The grid variant centers the same content under a 16px-radius square and drops the badge. Rows scale to 98% on hover.
 
-### Floating Info Sheet
+### Song Metadata
 
-A bottom-centered pill that expands into a 28px-radius card. The collapsed state shows an emoji preview row (calendar, tempo, key, genre, label, download formats) beside a rose chevron circle; the expanded state reveals the same facts as labeled rows, a zigzag divider, and a wrap of download badges. Width and height animate over 300ms with a 150ms content cross-fade; the chevron rotates 180°. Along with the select menu, it is one of only two elements that may cast a shadow.
+A wrap of pills beneath the release title: a rose **Play** control, a rose **Download** control when download links exist, then surface chips for release date, BPM, key, genre and label (falling back to "Self-released"). The chips are 40px tall, fully round, filled white, and set in 14px Space Grotesk at 500 in Warm Ash. The emoji glyphs are part of the label, not separate icons.
 
 ### Select (View Switcher)
 
@@ -332,7 +334,7 @@ A white 16px-radius card with 16px padding, holding a Material Symbol, a 14px ti
 - **Do** use 16px corners for content panels, 8px for buttons and thumbnails, and full pills for floating chrome.
 - **Do** set page titles in Rubik, body and interface in Space Grotesk, and credits/measurements in JetBrains Mono.
 - **Do** preserve platform brand colors on social tiles and stream-label text.
-- **Do** use the single Warm Ash-tinted shadow only for the info sheet and menus.
+- **Do** use the single Warm Ash-tinted shadow only for the song player and menus.
 
 ### Don't:
 

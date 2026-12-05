@@ -1,5 +1,6 @@
 <script lang="ts">
 	import BackButton from '#components/back-button.svelte';
+	import Player from '#components/player.svelte';
 	import ThemeToggle from '#components/theme-toggle.svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -57,6 +58,8 @@
 	</footer>
 </div>
 
+<Player />
+
 <style lang="postcss">
 	@reference '../app.css';
 
@@ -68,8 +71,8 @@
 		@apply mt-auto flex w-full items-center justify-center py-5;
 	}
 
-	:global(body.has-info-sheet) .site-footer {
-		@apply mb-22;
+	:global(body.has-player) .site-footer {
+		@apply mb-28;
 	}
 
 	.footer-text {
