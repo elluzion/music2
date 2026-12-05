@@ -72,7 +72,7 @@
 	}
 
 	:global(body.has-player) .site-footer {
-		@apply mb-28;
+		@apply mb-44;
 	}
 
 	.footer-text {

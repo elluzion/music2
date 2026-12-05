@@ -74,6 +74,7 @@
 
 {#if player.track}
 	<div class="player-dock" in:fly={{ y: 24, duration: 320 }}>
+		<div class="player-scrim" aria-hidden="true"></div>
 		<div class="player-card" class:expanded={player.isExpanded} style="--player-hue: {player.hue ?? 348}">
 			<!-- Collapsed -->
 			<div class="mini" class:is-hidden={player.isExpanded} inert={player.isExpanded} aria-hidden={player.isExpanded}>
@@ -227,7 +228,17 @@
 	@reference '../../app.css';
 
 	.player-dock {
-		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 transition-colors duration-300 xs:p-6;
+		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 xs:p-6;
+	}
+
+	/* Fades content into the page background above the player. Safari reads
+	   the dock's own background-color for its toolbar tint, so the dock stays
+	   an opaque page colour and the fade lives in this separate layer. */
+	.player-scrim {
+		@apply pointer-events-none absolute inset-x-0 h-12;
+
+		bottom: 100%;
+		background-image: linear-gradient(to bottom, transparent, var(--color-background));
 	}
 
 	.player-card {
