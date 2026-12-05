@@ -7,104 +7,39 @@
 
 	let audio = $state<HTMLAudioElement>();
 
-	const FADE_MS = 300;
-	const FADE_STEP = 16;
-
 	let fadeTimer: ReturnType<typeof setInterval> | undefined;
-	let cancelFade: (() => void) | undefined;
-	let playRequest = 0;
-	let closing = false;
 
-	function smoothstep(t: number) {
-		return t * t * (3 - 2 * t);
-	}
+	/** Ramp the volume to `target`, then run `done`. A newer fade cancels the old one. */
+	function fade(target: number, done?: () => void) {
+		if (!audio) return;
+		clearInterval(fadeTimer);
 
-	/**
-	 * Ramp the element's volume to `target`. A newer fade cancels the previous
-	 * one; the older caller then continues without finishing its own work.
-	 */
-	function fadeVolume(target: number, duration = FADE_MS): Promise<void> {
-		const element = audio;
-		if (!element) return Promise.resolve();
-
-		cancelFade?.();
-
-		const from = element.volume;
+		const from = audio.volume;
 		const started = performance.now();
 
-		return new Promise((resolve) => {
-			const finish = () => {
-				if (fadeTimer) clearInterval(fadeTimer);
-				fadeTimer = undefined;
-				cancelFade = undefined;
-				resolve();
-			};
+		fadeTimer = setInterval(() => {
+			if (!audio) return clearInterval(fadeTimer);
 
-			cancelFade = finish;
+			const t = Math.min(1, (performance.now() - started) / 300);
+			audio.volume = from + (target - from) * t * t * (3 - 2 * t);
+			if (t < 1) return;
 
-			fadeTimer = setInterval(() => {
-				const t = Math.min(1, (performance.now() - started) / duration);
-				element.volume = from + (target - from) * smoothstep(t);
-				if (t >= 1) finish();
-			}, FADE_STEP);
-		});
-	}
-
-	async function startPlayback() {
-		const element = audio;
-		if (!element) return;
-
-		const request = ++playRequest;
-
-		// A fresh start rises from silence; resuming a fade-out picks up at the
-		// volume it had reached so the song never clicks.
-		if (element.paused) element.volume = 0;
-
-		try {
-			await element.play();
-		} catch {
-			if (request === playRequest) player.isPlaying = false;
-			element.volume = 1;
-			return;
-		}
-
-		if (request === playRequest) await fadeVolume(1);
-	}
-
-	async function stopPlayback() {
-		const element = audio;
-		if (!element) return;
-
-		const request = ++playRequest;
-
-		if (element.paused) {
-			element.volume = 1;
-			return;
-		}
-
-		await fadeVolume(0);
-		if (request !== playRequest) return;
-
-		element.pause();
-		element.volume = 1;
+			clearInterval(fadeTimer);
+			done?.();
+		}, 16);
 	}
 
 	/** Let the song fade out before the player leaves the screen. */
-	async function closePlayer() {
-		if (closing) return;
-		closing = true;
-
-		const element = audio;
-		++playRequest;
-
-		if (element && !element.paused) {
-			await fadeVolume(0);
-			element.pause();
-			element.volume = 1;
+	function closePlayer() {
+		if (!audio || audio.paused) {
+			player.close();
+			return;
 		}
 
-		player.close();
-		closing = false;
+		fade(0, () => {
+			audio?.pause();
+			player.close();
+		});
 	}
 
 	// Load the new source whenever the current release changes.
@@ -122,21 +57,14 @@
 	$effect(() => {
 		if (!audio || !player.track) return;
 
-		if (player.isPlaying) void startPlayback();
-		else void stopPlayback();
-	});
-
-	function clearMediaHandlers() {
-		if (typeof navigator === 'undefined' || !navigator.mediaSession) return;
-
-		for (const action of ['play', 'pause'] as const) {
-			try {
-				navigator.mediaSession.setActionHandler(action, null);
-			} catch {
-				// Unsupported actions fall back to the browser's native control.
-			}
+		if (player.isPlaying) {
+			if (audio.paused) audio.volume = 0;
+			audio.play().catch(() => (player.isPlaying = false));
+			fade(1);
+		} else if (!audio.paused) {
+			fade(0, () => audio?.pause());
 		}
-	}
+	});
 
 	// The OS media controls describe the loaded track, not the page beneath,
 	// so they only change when the player actually takes a new release.
@@ -147,7 +75,6 @@
 
 		if (!track) {
 			navigator.mediaSession.metadata = null;
-			clearMediaHandlers();
 			return;
 		}
 
@@ -156,15 +83,6 @@
 			artist: track.artists,
 			artwork: [{ src: track.artUrl, type: 'image/png' }]
 		});
-
-		// Route the OS transport through the state so its play and pause fade
-		// like the buttons in the player.
-		try {
-			navigator.mediaSession.setActionHandler('play', () => (player.isPlaying = true));
-			navigator.mediaSession.setActionHandler('pause', () => (player.isPlaying = false));
-		} catch {
-			// Unsupported actions fall back to the browser's native control.
-		}
 	});
 
 	// Follow the playhead every frame so the slider glides instead of stepping
@@ -342,7 +260,7 @@
 	@reference '../../app.css';
 
 	.player-dock {
-		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 pt-1 xs:p-6 xs:pt-1;
+		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-2 pt-1 xs:p-4 xs:pt-1;
 		view-transition-name: player;
 	}
 
