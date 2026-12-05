@@ -235,10 +235,7 @@
 	   the dock's own background-color for its toolbar tint, so the dock stays
 	   an opaque page colour and the fade lives in this separate layer. */
 	.player-scrim {
-		@apply pointer-events-none absolute inset-x-0 h-12;
-
-		bottom: 100%;
-		background-image: linear-gradient(to bottom, transparent, var(--color-background));
+		@apply pointer-events-none absolute inset-x-0 bottom-full h-12 bg-linear-to-b from-transparent to-background;
 	}
 
 	.player-card {
