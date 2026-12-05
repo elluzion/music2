@@ -275,7 +275,7 @@ Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle 
 
 ### Chips / Badges
 
-- **Style:** Full pill, 4px × 10px padding, 12px JetBrains Mono bold label, Warm Ash text.
+- **Style:** Full pill, 6px × 10px padding, 12px JetBrains Mono bold label, Warm Ash text.
 - **Variants:** Pale Stone fill for genre chips and the uploader rest state; Warm Ash fill for download and summary badges; primary fill for a highlighted status.
 - **Tag chip:** A tag's name is hashed to a stable OKLCH hue. The label carries that hue at low chroma and the fill is the same hue at 10%; dark mode raises the hue's lightness for contrast. These hues encode taxonomy (tool tags), not UI chrome, so they sit outside the One Label Rule. Filter chips reuse a tag's hue and mark the selected tag with an inset ring in the same colour; the neutral "All" chip stays on Pale Stone and charcoal ink.
 - **Download chip:** A secondary badge with a nested `black/20` pill in mono for the file format, rendered with `!pr-1` so the inner chip tucks into the edge.

@@ -133,8 +133,7 @@ function kmeans(pixels: number[][], k: number, iterations = 12) {
 export function hueFromString(value: string): number {
 	let hash = 0;
 	for (let i = 0; i < value.length; i++) {
-		hash ^= value.charCodeAt(i);
-		hash = hash * 160000000;
+		hash = (Math.imul(hash, 31) + value.charCodeAt(i)) | 0;
 	}
 	return (hash >>> 0) % 360;
 }
