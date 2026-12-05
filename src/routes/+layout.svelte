@@ -1,6 +1,7 @@
 <script lang="ts">
 	import BackButton from '#components/back-button.svelte';
 	import Player from '#components/player.svelte';
+	import Scrollbar from '#components/scrollbar.svelte';
 	import ThemeToggle from '#components/theme-toggle.svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -26,20 +27,28 @@
 		});
 	});
 
+	let lenis: Lenis | null = null;
+
 	onMount(() => {
 		// Lenis scroll
-		const lenis = new Lenis({
+		const instance = new Lenis({
 			duration: 0.6,
 			easing: (x) => 1 - Math.pow(1 - x, 5)
 		});
+		lenis = instance;
 
 		function raf(time: number) {
-			lenis.raf(time);
+			instance.raf(time);
 			requestAnimationFrame(raf);
 		}
 
 		requestAnimationFrame(raf);
 	});
+
+	function scrollPage(top: number) {
+		if (lenis) lenis.scrollTo(top, { immediate: true });
+		else window.scrollTo({ top });
+	}
 </script>
 
 {#if page.url.pathname !== '/'}
@@ -59,6 +68,7 @@
 </div>
 
 <Player />
+<Scrollbar onscroll={scrollPage} />
 
 <style lang="postcss">
 	@reference '../app.css';
@@ -173,6 +183,18 @@
 	::view-transition-old(player),
 	::view-transition-new(player) {
 		animation: none;
+	}
+
+	/* Browser chrome stays put during a page transition: no slide, no fade, no morph. */
+	::view-transition-group(page-scrollbar),
+	::view-transition-old(page-scrollbar),
+	::view-transition-new(page-scrollbar) {
+		animation: none;
+	}
+
+	/* Only the new state is drawn, so the bar never shows two thumbs. */
+	::view-transition-old(page-scrollbar) {
+		opacity: 0;
 	}
 
 	/* The button only exists on one side when entering or leaving the home page. */

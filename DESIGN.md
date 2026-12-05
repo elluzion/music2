@@ -300,6 +300,7 @@ Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle 
 
 - **Back:** `<< go back` in 14px Space Grotesk medium, Warm Ash. After 16px of scroll it gains a white surface pill and horizontal padding; otherwise it is a bare text link with underline-on-hover.
 - **Footer:** A single mono line at 12px bold in Warm Ash: copyright, the light/dark theme toggle, and a `tools >>` link. The toggle is a 2-option pill switch with a Warm Ash thumb that slides 40px.
+- **Scrollbar:** A 6px overlay thumb in 40% Warm Ash on fine pointers, sitting above the page edge with no track and taking no layout space; the native scrollbar is hidden so pages never shift when content grows. It fades its fill on hover, can be dragged, and is left out of page transitions so it never slides with the content. Touch devices keep their native overlay scrollbar.
 - **No site navigation bar or menu.** Navigation is the back link, the footer link and the content itself.
 
 ### Player
