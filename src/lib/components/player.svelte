@@ -228,7 +228,11 @@
 	@reference '../../app.css';
 
 	.player-dock {
-		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 xs:p-6;
+		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 pt-1 xs:p-6 xs:pt-1;
+
+		/* Keeps the player out of the page's root snapshot, so it does not
+		   slide or fade with the page transition. */
+		view-transition-name: player;
 	}
 
 	/* Fades content into the page background above the player. Safari reads

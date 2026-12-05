@@ -168,6 +168,13 @@
 		animation: none;
 	}
 
+	/* The player keeps its own layer; the page moves underneath it. */
+	::view-transition-group(player),
+	::view-transition-old(player),
+	::view-transition-new(player) {
+		animation: none;
+	}
+
 	/* The button only exists on one side when entering or leaving the home page. */
 	::view-transition-old(back-button):only-child {
 		animation: 120ms cubic-bezier(0.4, 0, 1, 1) both back-button-out;
