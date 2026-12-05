@@ -126,6 +126,20 @@ function kmeans(pixels: number[][], k: number, iterations = 12) {
 }
 
 /**
+ * Derive a stable hue (0-359) from a label, so the same name keeps its colour everywhere.
+ * @param value Any string, such as a tag name.
+ * @returns A hue in degrees.
+ */
+export function hueFromString(value: string): number {
+	let hash = 0;
+	for (let i = 0; i < value.length; i++) {
+		hash ^= value.charCodeAt(i);
+		hash = hash * 160000000;
+	}
+	return (hash >>> 0) % 360;
+}
+
+/**
  * Convert a hex color string to its corresponding hue value in degrees (0-360).
  * @param hex A hex color string (e.g., "#RRGGBB" or "#RGB").
  * @returns The hue value in degrees (0-360).

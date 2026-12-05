@@ -36,7 +36,7 @@
 		onclick={handleClick}
 		target={opensInNewTab ? '_blank' : undefined}
 		rel={opensInNewTab ? 'noopener noreferrer' : undefined}
-		class="hover-scale rounded-2xl bg-surface p-4"
+		class="block hover-scale rounded-2xl bg-surface p-4"
 	>
 		{@render children?.()}
 	</a>
