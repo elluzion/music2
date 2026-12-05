@@ -5,8 +5,8 @@
 	import { formatDate } from '#lib/helpers/date.js';
 	import { player } from '#lib/state/player.svelte.js';
 	import { theme } from '#lib/state/theme.svelte.js';
-	import { IconDownload, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
 	import { page } from '$app/state';
+	import { IconDownload, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
 	import { onDestroy } from 'svelte';
 
 	let { data } = $props();
@@ -19,12 +19,8 @@
 
 	let isCurrentTrack = $derived(player.track?.id === song?.id);
 	let isPlaying = $derived(isCurrentTrack && player.isPlaying);
-
-	/** Artwork hue for this release, once the cover has been sampled. */
 	let artworkHue = $state<{ id: number; hue: number } | null>(null);
 
-	// Tint the page from the artwork. The player only picks the hue up once it
-	// actually holds this release, which may happen later on Play.
 	$effect(() => {
 		const image = artImg;
 		const currentSong = song;
@@ -52,8 +48,6 @@
 		};
 	});
 
-	// The hue arrives asynchronously and the player may take this release only
-	// when its Play control is pressed, so apply it on both changes.
 	$effect(() => {
 		const artwork = artworkHue;
 		if (!artwork || !song) return;
@@ -63,14 +57,12 @@
 
 	onDestroy(() => {
 		if (typeof document === 'undefined') return;
-
 		document.body.style.removeProperty('--color-primary');
 		document.body.style.removeProperty('--color-primary-hover');
 	});
 
 	function togglePlay() {
 		if (!song.fileUrl) return;
-
 		player.setSong(song);
 		player.togglePlay();
 	}

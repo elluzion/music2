@@ -260,7 +260,7 @@
 	@reference '../../app.css';
 
 	.player-dock {
-		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-2 pt-1 xs:p-4 xs:pt-1;
+		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 pt-2;
 		view-transition-name: player;
 	}
 
@@ -269,7 +269,7 @@
 	}
 
 	.player-card {
-		@apply pointer-events-auto relative h-16 w-full max-w-125 overflow-hidden rounded-[20px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
+		@apply pointer-events-auto relative h-16 w-full max-w-150 overflow-hidden rounded-[20px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
 
 		background-color: hsl(var(--player-hue, 348) 34% 42%);
 		transition:
