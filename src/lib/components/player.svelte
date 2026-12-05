@@ -80,7 +80,7 @@
 			<div class="mini" class:is-hidden={player.isExpanded} inert={player.isExpanded} aria-hidden={player.isExpanded}>
 				<button
 					type="button"
-					class="absolute inset-0 z-0 rounded-[28px] focus-visible:ring-2 focus-visible:ring-onPrimary/60 focus-visible:outline-none"
+					class="absolute inset-0 z-0 rounded-[20px] focus-visible:ring-2 focus-visible:ring-onPrimary/60 focus-visible:outline-none"
 					aria-label="Expand player"
 					aria-expanded={player.isExpanded}
 					onclick={() => (player.isExpanded = true)}
@@ -242,11 +242,12 @@
 	}
 
 	.player-card {
-		@apply pointer-events-auto relative h-16 w-full max-w-125 overflow-hidden rounded-[28px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
+		@apply pointer-events-auto relative h-16 w-full max-w-125 overflow-hidden rounded-[20px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
 
 		background-color: hsl(var(--player-hue, 348) 34% 42%);
 		transition:
 			height 320ms cubic-bezier(0.4, 0, 0.2, 1),
+			border-radius 320ms cubic-bezier(0.4, 0, 0.2, 1),
 			background-color 500ms ease;
 	}
 
@@ -257,7 +258,7 @@
 	}
 
 	.player-card.expanded {
-		@apply h-48;
+		@apply h-48 rounded-[28px];
 	}
 
 	.mini {

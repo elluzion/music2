@@ -253,7 +253,7 @@ Hover is not a lift: buttons brighten with `filter: brightness(1.1)` and linked 
 
 ## Shapes
 
-Content is rounded, chrome is fully round. Cards, menus, uploaders and grid tiles use 16px corners; the hero cover art uses 24px; the song player uses 28px; menu options use 6px. Everything that floats or is a control with no intrinsic rectangle — badges, icon buttons, the player bar, social tiles, the theme toggle, the slider thumb — is a full pill (`9999px`). Buttons and square thumbnails sit at 8px.
+Content is rounded, chrome is fully round. Cards, menus, uploaders and grid tiles use 16px corners; the hero cover art uses 24px; the song player uses 20px collapsed and 28px expanded; menu options use 6px. Everything that floats or is a control with no intrinsic rectangle — badges, icon buttons, the player bar, social tiles, the theme toggle, the slider thumb — is a full pill (`9999px`). Buttons and square thumbnails sit at 8px.
 
 Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle and inset 1px rings on the uploader and error panel. Cards have no stroke. The wordmark is an SVG mask filled with the current text color, so it flips between charcoal and off-white with the theme instead of shipping a second asset.
 
