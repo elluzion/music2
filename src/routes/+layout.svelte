@@ -12,18 +12,21 @@
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
 
+		const root = document.documentElement;
+		const isBackNav = navigation.type === 'popstate' && navigation.delta !== undefined && navigation.delta < 0;
+
+		// Browser chrome is hidden before either page is captured, so it is in
+		// neither snapshot and cannot slide with the page.
+		root.classList.add('is-transitioning', isBackNav ? 'back' : 'forward');
+		const cleanup = () => root.classList.remove('is-transitioning', 'forward', 'back');
+
 		return new Promise((resolve) => {
 			document
 				.startViewTransition(async () => {
-					const isBackNav = navigation.type === 'popstate' && navigation.delta !== undefined && navigation.delta < 0;
-					document.querySelector('html')?.classList.add(isBackNav ? 'back' : 'forward');
-
 					resolve();
 					await navigation.complete;
 				})
-				.finished.then(() => {
-					document.querySelector('html')?.classList.remove('forward', 'back');
-				});
+				.finished.then(cleanup, cleanup);
 		});
 	});
 
@@ -183,18 +186,6 @@
 	::view-transition-old(player),
 	::view-transition-new(player) {
 		animation: none;
-	}
-
-	/* Browser chrome stays put during a page transition: no slide, no fade, no morph. */
-	::view-transition-group(page-scrollbar),
-	::view-transition-old(page-scrollbar),
-	::view-transition-new(page-scrollbar) {
-		animation: none;
-	}
-
-	/* Only the new state is drawn, so the bar never shows two thumbs. */
-	::view-transition-old(page-scrollbar) {
-		opacity: 0;
 	}
 
 	/* The button only exists on one side when entering or leaving the home page. */

@@ -118,8 +118,12 @@
 
 	.scrollbar {
 		@apply pointer-events-none fixed inset-y-0 right-0 z-50 hidden w-2.5;
+	}
 
-		view-transition-name: page-scrollbar;
+	/* A page transition captures the page twice; the bar stays out of both so
+	   it can never slide or fade with the content. */
+	:global(html.is-transitioning) .scrollbar {
+		display: none;
 	}
 
 	.scrollbar.is-visible {
