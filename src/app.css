@@ -52,6 +52,18 @@ body {
 	@apply bg-background text-onBackground transition-colors duration-300;
 }
 
+/* The layout draws an overlay scrollbar, so the native one must not take
+   layout space. Touch browsers keep their native overlay scrollbar. */
+@media (hover: hover) and (pointer: fine) {
+	html {
+		scrollbar-width: none;
+	}
+
+	html::-webkit-scrollbar {
+		display: none;
+	}
+}
+
 ::selection {
 	background-color: --alpha(var(--color-onBackground) / 15%);
 }
