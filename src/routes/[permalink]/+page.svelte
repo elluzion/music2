@@ -20,8 +20,11 @@
 	let isCurrentTrack = $derived(player.track?.id === song?.id);
 	let isPlaying = $derived(isCurrentTrack && player.isPlaying);
 
-	// Tint the page and the player from the artwork. The player stores the hue
-	// itself so it keeps the album colour on other pages.
+	/** Artwork hue for this release, once the cover has been sampled. */
+	let artworkHue = $state<{ id: number; hue: number } | null>(null);
+
+	// Tint the page from the artwork. The player only picks the hue up once it
+	// actually holds this release, which may happen later on Play.
 	$effect(() => {
 		const image = artImg;
 		const currentSong = song;
@@ -38,7 +41,7 @@
 
 				document.body.style.setProperty('--color-primary', accent);
 				document.body.style.setProperty('--color-primary-hover', accent);
-				player.setHue(currentSong.id, hue);
+				artworkHue = { id: currentSong.id, hue };
 			})
 			.catch(() => {
 				// The artwork may not be CORS-readable; leave the page unthemed.
@@ -47,6 +50,15 @@
 		return () => {
 			cancelled = true;
 		};
+	});
+
+	// The hue arrives asynchronously and the player may take this release only
+	// when its Play control is pressed, so apply it on both changes.
+	$effect(() => {
+		const artwork = artworkHue;
+		if (!artwork || !song) return;
+		if (artwork.id !== song.id) return;
+		if (player.track?.id === song.id) player.setHue(song.id, artwork.hue);
 	});
 
 	onDestroy(() => {
