@@ -7,6 +7,106 @@
 
 	let audio = $state<HTMLAudioElement>();
 
+	const FADE_MS = 300;
+	const FADE_STEP = 16;
+
+	let fadeTimer: ReturnType<typeof setInterval> | undefined;
+	let cancelFade: (() => void) | undefined;
+	let playRequest = 0;
+	let closing = false;
+
+	function smoothstep(t: number) {
+		return t * t * (3 - 2 * t);
+	}
+
+	/**
+	 * Ramp the element's volume to `target`. A newer fade cancels the previous
+	 * one; the older caller then continues without finishing its own work.
+	 */
+	function fadeVolume(target: number, duration = FADE_MS): Promise<void> {
+		const element = audio;
+		if (!element) return Promise.resolve();
+
+		cancelFade?.();
+
+		const from = element.volume;
+		const started = performance.now();
+
+		return new Promise((resolve) => {
+			const finish = () => {
+				if (fadeTimer) clearInterval(fadeTimer);
+				fadeTimer = undefined;
+				cancelFade = undefined;
+				resolve();
+			};
+
+			cancelFade = finish;
+
+			fadeTimer = setInterval(() => {
+				const t = Math.min(1, (performance.now() - started) / duration);
+				element.volume = from + (target - from) * smoothstep(t);
+				if (t >= 1) finish();
+			}, FADE_STEP);
+		});
+	}
+
+	async function startPlayback() {
+		const element = audio;
+		if (!element) return;
+
+		const request = ++playRequest;
+
+		// A fresh start rises from silence; resuming a fade-out picks up at the
+		// volume it had reached so the song never clicks.
+		if (element.paused) element.volume = 0;
+
+		try {
+			await element.play();
+		} catch {
+			if (request === playRequest) player.isPlaying = false;
+			element.volume = 1;
+			return;
+		}
+
+		if (request === playRequest) await fadeVolume(1);
+	}
+
+	async function stopPlayback() {
+		const element = audio;
+		if (!element) return;
+
+		const request = ++playRequest;
+
+		if (element.paused) {
+			element.volume = 1;
+			return;
+		}
+
+		await fadeVolume(0);
+		if (request !== playRequest) return;
+
+		element.pause();
+		element.volume = 1;
+	}
+
+	/** Let the song fade out before the player leaves the screen. */
+	async function closePlayer() {
+		if (closing) return;
+		closing = true;
+
+		const element = audio;
+		++playRequest;
+
+		if (element && !element.paused) {
+			await fadeVolume(0);
+			element.pause();
+			element.volume = 1;
+		}
+
+		player.close();
+		closing = false;
+	}
+
 	// Load the new source whenever the current release changes.
 	$effect(() => {
 		const url = player.track?.fileUrl;
@@ -18,16 +118,25 @@
 	});
 
 	// The state is the single source of truth for the transport; the audio
-	// element follows it.
+	// element follows it, fading in on start and out on stop.
 	$effect(() => {
 		if (!audio || !player.track) return;
 
-		if (player.isPlaying) {
-			audio.play().catch(() => (player.isPlaying = false));
-		} else {
-			audio.pause();
-		}
+		if (player.isPlaying) void startPlayback();
+		else void stopPlayback();
 	});
+
+	function clearMediaHandlers() {
+		if (typeof navigator === 'undefined' || !navigator.mediaSession) return;
+
+		for (const action of ['play', 'pause'] as const) {
+			try {
+				navigator.mediaSession.setActionHandler(action, null);
+			} catch {
+				// Unsupported actions fall back to the browser's native control.
+			}
+		}
+	}
 
 	// The OS media controls describe the loaded track, not the page beneath,
 	// so they only change when the player actually takes a new release.
@@ -38,6 +147,7 @@
 
 		if (!track) {
 			navigator.mediaSession.metadata = null;
+			clearMediaHandlers();
 			return;
 		}
 
@@ -46,6 +156,15 @@
 			artist: track.artists,
 			artwork: [{ src: track.artUrl, type: 'image/png' }]
 		});
+
+		// Route the OS transport through the state so its play and pause fade
+		// like the buttons in the player.
+		try {
+			navigator.mediaSession.setActionHandler('play', () => (player.isPlaying = true));
+			navigator.mediaSession.setActionHandler('pause', () => (player.isPlaying = false));
+		} catch {
+			// Unsupported actions fall back to the browser's native control.
+		}
 	});
 
 	// Follow the playhead every frame so the slider glides instead of stepping
@@ -126,12 +245,7 @@
 						</span>
 					</div>
 
-					<button
-						type="button"
-						class="icon-button pointer-events-auto"
-						aria-label="Close player"
-						onclick={() => player.close()}
-					>
+					<button type="button" class="icon-button pointer-events-auto" aria-label="Close player" onclick={closePlayer}>
 						<IconX size={20} />
 					</button>
 				</div>
@@ -199,7 +313,7 @@
 
 					<span class="time">{formatDuration(Math.round(player.duration))}</span>
 
-					<button type="button" class="icon-button" aria-label="Close player" onclick={() => player.close()}>
+					<button type="button" class="icon-button" aria-label="Close player" onclick={closePlayer}>
 						<IconX size={20} />
 					</button>
 				</div>
@@ -229,15 +343,9 @@
 
 	.player-dock {
 		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 pt-1 xs:p-6 xs:pt-1;
-
-		/* Keeps the player out of the page's root snapshot, so it does not
-		   slide or fade with the page transition. */
 		view-transition-name: player;
 	}
 
-	/* Fades content into the page background above the player. Safari reads
-	   the dock's own background-color for its toolbar tint, so the dock stays
-	   an opaque page colour and the fade lives in this separate layer. */
 	.player-scrim {
 		@apply pointer-events-none absolute inset-x-0 bottom-full h-12 bg-linear-to-b from-transparent to-background;
 	}
