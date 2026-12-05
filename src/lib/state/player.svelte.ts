@@ -18,8 +18,6 @@ class Player {
 	isExpanded = $state(false);
 	currentTime = $state(0);
 	duration = $state(0);
-	isMuted = $state(false);
-
 	/** Hue of the current artwork, used to tint the player. */
 	hue = $state<number | null>(null);
 
@@ -51,6 +49,16 @@ class Player {
 	togglePlay() {
 		if (!this.track) return;
 		this.isPlaying = !this.isPlaying;
+	}
+
+	/** Stop playback and dismiss the player. */
+	close() {
+		this.track = null;
+		this.isPlaying = false;
+		this.isExpanded = false;
+		this.currentTime = 0;
+		this.duration = 0;
+		this.hue = null;
 	}
 }
 

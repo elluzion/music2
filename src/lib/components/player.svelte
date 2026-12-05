@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { formatDuration } from '#lib/helpers/date.js';
 	import { player } from '#lib/state/player.svelte.js';
-	import { IconChevronDown, IconPlayerPause, IconPlayerPlay, IconVolume, IconVolumeOff } from '@tabler/icons-svelte';
+	import { IconChevronDown, IconPlayerPause, IconPlayerPlay, IconX } from '@tabler/icons-svelte';
 	import { fly } from 'svelte/transition';
 	import Slider from './common/slider.svelte';
 
@@ -33,8 +33,13 @@
 	// so they only change when the player actually takes a new release.
 	$effect(() => {
 		const track = player.track;
-		if (!track || typeof navigator === 'undefined') return;
+		if (typeof navigator === 'undefined') return;
 		if (!('mediaSession' in navigator) || !navigator.mediaSession) return;
+
+		if (!track) {
+			navigator.mediaSession.metadata = null;
+			return;
+		}
 
 		navigator.mediaSession.metadata = new MediaMetadata({
 			title: track.title,
@@ -79,15 +84,10 @@
 		audio.currentTime = seconds;
 		player.currentTime = seconds;
 	}
-
-	function toggleMute() {
-		if (!audio) return;
-		audio.muted = !audio.muted;
-	}
 </script>
 
 {#if player.track}
-	<div class="player-dock" in:fly={{ y: 24, duration: 320 }}>
+	<div class="player-dock" in:fly={{ y: 24, duration: 320 }} out:fly={{ y: 24, duration: 200 }}>
 		<div class="player-scrim" aria-hidden="true"></div>
 		<div class="player-card" class:expanded={player.isExpanded} style="--player-hue: {player.hue ?? 348}">
 			<!-- Collapsed -->
@@ -129,14 +129,10 @@
 					<button
 						type="button"
 						class="icon-button pointer-events-auto"
-						aria-label={player.isMuted ? 'Unmute' : 'Mute'}
-						onclick={toggleMute}
+						aria-label="Close player"
+						onclick={() => player.close()}
 					>
-						{#if player.isMuted}
-							<IconVolumeOff size={20} />
-						{:else}
-							<IconVolume size={20} />
-						{/if}
+						<IconX size={20} />
 					</button>
 				</div>
 			</div>
@@ -203,17 +199,8 @@
 
 					<span class="time">{formatDuration(Math.round(player.duration))}</span>
 
-					<button
-						type="button"
-						class="icon-button"
-						aria-label={player.isMuted ? 'Unmute' : 'Mute'}
-						onclick={toggleMute}
-					>
-						{#if player.isMuted}
-							<IconVolumeOff size={20} />
-						{:else}
-							<IconVolume size={20} />
-						{/if}
+					<button type="button" class="icon-button" aria-label="Close player" onclick={() => player.close()}>
+						<IconX size={20} />
 					</button>
 				</div>
 			</div>
@@ -229,7 +216,6 @@
 		ondurationchange={updateTimings}
 		onplay={() => (player.isPlaying = true)}
 		onpause={() => (player.isPlaying = false)}
-		onvolumechange={() => (player.isMuted = audio?.muted ?? false)}
 		onended={() => {
 			player.isPlaying = false;
 			player.currentTime = 0;
