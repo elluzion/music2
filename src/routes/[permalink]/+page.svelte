@@ -22,6 +22,8 @@
 	let isPlaying = $derived(isCurrentTrack && player.isPlaying);
 	let artworkHue = $state<{ id: number; hue: number } | null>(null);
 
+	let isReady = $state(false);
+
 	$effect(() => {
 		const image = artImg;
 		const currentSong = song;
@@ -29,12 +31,17 @@
 
 		let cancelled = false;
 
+		// Drop the previous song's accent while the new artwork is analysed, so
+		// a failed read cannot leave the page tinted by the song before.
+		document.body.style.removeProperty('--color-primary');
+		document.body.style.removeProperty('--color-primary-hover');
+
 		dominantColor(image, 1)
 			.then((color) => {
 				if (cancelled) return;
 
 				const hue = hexToHue(color);
-				const accent = `hsl(${hue} 50% 60%)`;
+				const accent = `hsl(${hue} 46% 70%)`;
 
 				document.body.style.setProperty('--color-primary', accent);
 				document.body.style.setProperty('--color-primary-hover', accent);
@@ -42,18 +49,16 @@
 			})
 			.catch(() => {
 				// The artwork may not be CORS-readable; leave the page unthemed.
+			})
+			.finally(() => {
+				// Reveal the page even if the artwork could not be read.
+				if (cancelled) return;
+				isReady = true;
 			});
 
 		return () => {
 			cancelled = true;
 		};
-	});
-
-	$effect(() => {
-		const artwork = artworkHue;
-		if (!artwork || !song) return;
-		if (artwork.id !== song.id) return;
-		if (player.track?.id === song.id) player.setHue(song.id, artwork.hue);
 	});
 
 	onDestroy(() => {
@@ -66,6 +71,9 @@
 		if (!song.fileUrl) return;
 		player.setSong(song);
 		player.togglePlay();
+		if (artworkHue) {
+			player.setHue(song.id, artworkHue.hue);
+		}
 	}
 </script>
 
@@ -79,18 +87,32 @@
 </svelte:head>
 
 {#if song}
-	<div class="flex flex-col gap-6 pt-4">
+	<span
+		class="page-gradient fixed inset-0 z-[-1] h-3/4 w-full bg-linear-to-b from-primary to-background opacity-[0.07] select-none"
+	></span>
+	<div
+		class="page-content flex flex-col transition-opacity duration-300"
+		class:opacity-0={!isReady}
+		aria-hidden={!isReady}
+	>
 		<!-- Head -->
-		<div class="flex flex-col items-center gap-1">
-			<div class="mt-12 mb-8 w-1/2 max-w-72">
-				<img bind:this={artImg} src={song.artUrl} alt={song.title} class="w-full rounded-3xl" crossorigin="anonymous" />
+		<div class="mb-4 flex flex-col items-center gap-4">
+			<div class="flex w-full items-center gap-4 md:gap-8">
+				<img
+					bind:this={artImg}
+					src={song.artUrl}
+					alt={song.title}
+					class="h-24 w-24 rounded-3xl md:h-28 md:w-28"
+					crossorigin="anonymous"
+				/>
+				<div class="w-full">
+					<h3 class="m-0 pt-0! pb-0! md:pb-2!">{song.title}</h3>
+					<span class="block text-lg font-medium text-secondary">{song.artists.join(', ')}</span>
+				</div>
 			</div>
 
-			<h2 class="py-0 text-center">{song.title}</h2>
-			<span class="block text-center text-lg font-medium text-secondary">{song.artists.join(', ')}</span>
-
 			<!-- Metadata -->
-			<div class="mt-6 flex w-full flex-wrap items-center gap-2">
+			<div class="flex w-full flex-wrap items-center gap-2">
 				{#if song.fileUrl}
 					<Button
 						variant="primary"
@@ -153,6 +175,18 @@
 		</div>
 	</div>
 {/if}
+
+<noscript>
+	<style>
+		.page-content {
+			visibility: visible !important;
+			opacity: 1 !important;
+		}
+		.page-gradient {
+			visibility: visible !important;
+		}
+	</style>
+</noscript>
 
 <style lang="postcss">
 	@reference '../../app.css';
