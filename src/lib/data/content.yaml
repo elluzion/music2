@@ -47,7 +47,7 @@ releases:
     type: Remix
     artists:
       - Dua Lipa
-    audioUrl: null
+    audioUrl: /tracks/training-season-remix.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/training-season-remix
@@ -67,7 +67,7 @@ releases:
     artists:
       - 3noxh
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/live-it-up.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/3noxh/live-it-up
@@ -91,7 +91,7 @@ releases:
     type: null
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/tell-me-how-you-feel.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/tell-me-how-you-feel
@@ -113,7 +113,7 @@ releases:
     type: Original
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/i-need-u.mp3
     hiddenBeforeRelease: false
     streamLinks:
       - https://on.soundcloud.com/oKE94JFWphg43Rp1C4
@@ -134,7 +134,7 @@ releases:
     type: null
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/u-dont-want-me.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/mntnrecords/elluzion-u-dont-want-me
@@ -158,13 +158,13 @@ releases:
     type: Original
     artists:
       - elluzion
-    audioUrl: null
+    audioUrl: /tracks/stronger.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/stronger
       - https://www.deezer.com/track/3209145431
       - https://open.spotify.com/track/6zWXEKL9Mg9gT3CWzBlbjm
-      - https://youtube.com/watch?v=eFG1RucZsuc
+      - https://youtube.com/watch?v=rfk1kCitq2E
     downloads: []
   - id: 56
     title: SHADOW
@@ -179,13 +179,13 @@ releases:
     type: Original
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/shadow.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/shadow
       - https://www.deezer.com/track/3181452261
       - https://open.spotify.com/track/6mrQVPQohYLKD9J4MaZfFl
-      - https://youtube.com/watch?v=wzklJLkSmwc
+      - https://youtube.com/watch?v=gpxmh2PDB9E
       - https://music.apple.com/us/album/shadow-single/1790426464
     downloads: []
   - id: 55
@@ -202,13 +202,13 @@ releases:
     artists:
       - PierZ
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/count-the-stars.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://on.soundcloud.com/MGuq1H5JsMsk7J3CA
       - https://www.deezer.com/track/3169968981
       - https://open.spotify.com/track/003JAp4ChEGFmL0mYyzsbL
-      - https://youtube.com/watch?v=FL5Yu3v99Mg
+      - https://youtube.com/watch?v=69b4s8Xj4SQ
       - https://music.apple.com/gh/album/count-the-stars-single/1788853733
     downloads: []
   - id: 54
@@ -225,7 +225,7 @@ releases:
     artists:
       - fred again..
       - Lil Yachty
-    audioUrl: null
+    audioUrl: /tracks/stayinit-remix.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/stayinit-remix?si=264ff0e747024074a1c492d7dff8f463&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing
@@ -333,7 +333,7 @@ releases:
     type: VIP
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/2gether-vip.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/2gether-vip
@@ -354,7 +354,7 @@ releases:
     type: Original
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/2gether.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://youtube.com/watch?v=TH1UnNf09CU
@@ -385,7 +385,7 @@ releases:
     artists:
       - Elluzion
       - Alvin Mo
-    audioUrl: null
+    audioUrl: /tracks/dreaming.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/mntnrecords/elluzion-alvin-mo-dreaming-where-youve-gone
@@ -411,7 +411,7 @@ releases:
     artists:
       - Bishu
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/enemy-remix.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/enemy-remix
@@ -433,7 +433,7 @@ releases:
     type: Remix
     artists:
       - Tate McRae
-    audioUrl: null
+    audioUrl: /tracks/greedy-remix.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/greedy-remix-2?si=42e5155d53604a90bef4bfcb4ade03d7&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing
@@ -459,7 +459,7 @@ releases:
     artists:
       - WINK
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/where2go-flip.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionlite/wink-where2go-elluzion-flip
@@ -485,7 +485,7 @@ releases:
     artists:
       - Bayze
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/my-eyes.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://open.spotify.com/track/0Or9LWfhdOEikn3EYjCvmf
@@ -506,7 +506,7 @@ releases:
     artists:
       - Elluzion
       - Uverlaw
-    audioUrl: null
+    audioUrl: /tracks/you-wanna-be.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://open.spotify.com/track/4MxWVbs3e7pRZL4wcyNsSt
@@ -514,7 +514,7 @@ releases:
       - https://music.amazon.com/albums/B0C284BZW1
       - https://www.deezer.com/track/2235496907
       - https://music.apple.com/us/album/you-wanna-be-single/1684650929
-      - https://youtube.com/watch?v=1bkfZuP8wd8&si=tX7vSMaDJchQxacr
+      - https://youtube.com/watch?v=DwG3ijOEABc
     downloads: []
   - id: 13
     title: Ghost Town
@@ -530,7 +530,7 @@ releases:
     artists:
       - Elluzion
       - LeVant
-    audioUrl: null
+    audioUrl: /tracks/ghost-town.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://open.spotify.com/track/4JFnBZcrFSRPe6CweqKceU
@@ -555,7 +555,7 @@ releases:
     artists:
       - Elluzion
       - Ezsto
-    audioUrl: null
+    audioUrl: /tracks/bring-me-down.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/mntnrecords/elluzion-ezsto-bring-me-down
@@ -579,7 +579,7 @@ releases:
     type: Remix
     artists:
       - Alesso
-    audioUrl: null
+    audioUrl: /tracks/words-remix.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/elluzionmusic/words-remix
@@ -601,7 +601,7 @@ releases:
     type: Original
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/into-the-unknown.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://soundcloud.com/futurizedrecords/intotheunknown
@@ -625,7 +625,7 @@ releases:
     type: Original
     artists:
       - Elluzion
-    audioUrl: null
+    audioUrl: /tracks/high.mp3
     hiddenBeforeRelease: true
     streamLinks:
       - https://youtube.com/watch?v=q-I_txPe7ss
