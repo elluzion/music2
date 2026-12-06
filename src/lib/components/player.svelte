@@ -165,10 +165,10 @@
 					</div>
 
 					<div class="min-w-0 flex-1">
-						<span class="block truncate font-display text-base leading-tight font-semibold text-onPrimary">
+						<span class="block truncate font-display text-base leading-tight font-medium text-onPrimary">
 							{player.track.title}
 						</span>
-						<span class="block truncate text-xs font-medium text-onPrimary/70">
+						<span class="block truncate text-[13px] font-medium text-onPrimary/70">
 							{player.track.artists}
 						</span>
 					</div>
@@ -202,7 +202,7 @@
 					/>
 
 					<div class="min-w-0 flex-1">
-						<span class="block truncate font-display text-lg leading-tight font-semibold text-onPrimary">
+						<span class="block truncate font-display text-lg leading-tight font-medium text-onPrimary">
 							{player.track.title}
 						</span>
 						<span class="block truncate text-sm font-medium text-onPrimary/70">
