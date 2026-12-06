@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatDuration } from '#lib/helpers/date.js';
 	import { player } from '#lib/state/player.svelte.js';
+	import { goto } from '$app/navigation';
 	import { IconChevronDown, IconPlayerPause, IconPlayerPlay, IconX } from '@tabler/icons-svelte';
 	import { fly } from 'svelte/transition';
 	import Slider from './common/slider.svelte';
@@ -125,7 +126,7 @@
 
 {#if player.track}
 	<div class="player-dock" in:fly={{ y: 24, duration: 320 }} out:fly={{ y: 24, duration: 200 }}>
-		<div class="player-scrim" aria-hidden="true"></div>
+		<!-- <div class="player-scrim" aria-hidden="true"></div> -->
 		<div class="player-card" class:expanded={player.isExpanded} style="--player-hue: {player.hue ?? 348}">
 			<!-- Collapsed -->
 			<div class="mini" class:is-hidden={player.isExpanded} inert={player.isExpanded} aria-hidden={player.isExpanded}>
@@ -139,7 +140,7 @@
 
 				<div class="pointer-events-none relative z-10 flex w-full items-center gap-3">
 					<div class="relative shrink-0">
-						<img src={player.track.artUrl} alt="" class="h-12 w-12 rounded-lg object-cover" />
+						<img src={player.track.artUrl} alt="" class="h-12 w-12 rounded-xl object-cover" />
 						<button
 							type="button"
 							class="mini-play pointer-events-auto"
@@ -163,6 +164,10 @@
 						</span>
 					</div>
 
+					<span class="time">
+						{formatDuration(Math.round(player.currentTime))} / {formatDuration(Math.round(player.duration))}
+					</span>
+
 					<button type="button" class="icon-button pointer-events-auto" aria-label="Close player" onclick={closePlayer}>
 						<IconX size={20} />
 					</button>
@@ -177,7 +182,15 @@
 				aria-hidden={!player.isExpanded}
 			>
 				<div class="flex w-full items-center gap-3">
-					<img src={player.track.artUrl} alt="" class="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+					<!-- svelte-ignore a11y_click_events_have_key_events -->
+					<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+					<img
+						src={player.track.artUrl}
+						alt=""
+						onclick={() =>
+							player.track?.linkTo && window.location.pathname != player.track.linkTo && goto(player.track.linkTo)}
+						class="h-24 w-24 shrink-0 cursor-pointer rounded-3xl object-cover"
+					/>
 
 					<div class="min-w-0 flex-1">
 						<span class="block truncate font-display text-lg leading-tight font-semibold text-onPrimary">
@@ -260,18 +273,14 @@
 	@reference '../../app.css';
 
 	.player-dock {
-		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center bg-background p-4 pt-2;
+		@apply pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-4 pt-0;
 		view-transition-name: player;
 	}
 
-	.player-scrim {
-		@apply pointer-events-none absolute inset-x-0 bottom-full h-12 bg-linear-to-b from-transparent to-background;
-	}
-
 	.player-card {
-		@apply pointer-events-auto relative h-16 w-full max-w-150 overflow-hidden rounded-[20px] p-2 text-onPrimary shadow-xl shadow-secondary/15;
+		@apply pointer-events-auto relative h-16 w-full max-w-150 overflow-hidden rounded-[20px] p-2 text-onPrimary shadow-xl shadow-secondary/15 backdrop-brightness-100;
 
-		background-color: hsl(var(--player-hue, 348) 34% 42%);
+		background-color: hsl(var(--player-hue) 46% 64%);
 		transition:
 			height 320ms cubic-bezier(0.4, 0, 0.2, 1),
 			border-radius 320ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -280,8 +289,6 @@
 
 	:global(html.dark) .player-card {
 		@apply shadow-black/50;
-
-		background-color: hsl(var(--player-hue, 348) 34% 62%);
 	}
 
 	.player-card.expanded {
@@ -305,30 +312,30 @@
 	}
 
 	.mini-play {
-		@apply absolute inset-0 m-auto flex h-9 w-9 items-center justify-center rounded-full bg-surface shadow-md cursor-pointer;
+		@apply absolute inset-0 m-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface shadow-md;
 		@apply transition-transform duration-200 ease-out hover:scale-105 active:scale-95;
 
-		color: hsl(var(--player-hue, 348) 42% 38%);
+		color: hsl(var(--player-hue) 46% 64%);
 	}
 
 	.play-button {
-		@apply flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface cursor-pointer;
+		@apply flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface;
 		@apply transition-transform duration-200 ease-out hover:scale-105 active:scale-95;
 
-		color: hsl(var(--player-hue, 348) 42% 38%);
+		color: hsl(var(--player-hue) 46% 64%);
 	}
 
 	:global(html.dark) .mini-play,
 	:global(html.dark) .play-button {
-		color: hsl(var(--player-hue, 348) 42% 70%);
+		color: hsl(var(--player-hue) 46% 64%);
 	}
 
 	.icon-button {
-		@apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-onPrimary/80 cursor-pointer;
+		@apply flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-onPrimary/80;
 		@apply transition-colors duration-200 hover:bg-onPrimary/10 hover:text-onPrimary;
 	}
 
 	.time {
-		@apply w-9 shrink-0 text-center font-mono text-xs font-bold text-onPrimary/80 tabular-nums;
+		@apply w-max shrink-0 text-center font-mono text-xs font-bold text-onPrimary/80 tabular-nums;
 	}
 </style>

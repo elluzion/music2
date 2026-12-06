@@ -10,6 +10,7 @@ export interface PlayerTrack {
 	artists: string;
 	artUrl: string;
 	fileUrl: string;
+	linkTo?: string;
 }
 
 class Player {
@@ -33,7 +34,8 @@ class Player {
 			title: song.title,
 			artists: song.artists.join(', '),
 			artUrl: song.artUrl,
-			fileUrl: song.fileUrl
+			fileUrl: song.fileUrl,
+			linkTo: `/${song.permalink}`
 		};
 		this.hue = null;
 		this.currentTime = 0;
