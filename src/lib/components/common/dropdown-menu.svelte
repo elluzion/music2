@@ -22,12 +22,10 @@
 		items: Item[];
 		icon?: Icon;
 		value?: string;
-		onchange?: (value: string) => void;
 		variant?: 'plain' | 'primary' | 'secondary' | 'surface';
 		rounded?: boolean;
 		/** Extra classes for the trigger. */
 		class?: string;
-		align?: 'start' | 'end';
 		chevron?: 'start' | 'end';
 	}
 
@@ -36,11 +34,9 @@
 		items,
 		icon = undefined,
 		value = $bindable(),
-		onchange = undefined,
 		variant = 'primary',
 		rounded = false,
 		class: className = '',
-		align = 'start',
 		chevron = 'end'
 	}: Props = $props();
 
@@ -83,10 +79,7 @@
 	function select(item: Item) {
 		open = false;
 
-		if (item.value !== undefined) {
-			value = item.value;
-			onchange?.(item.value);
-		}
+		if (item.value !== undefined) value = item.value;
 
 		item.onclick?.();
 	}
@@ -164,9 +157,7 @@
 
 	{#if open}
 		<div
-			class="absolute top-full z-30 mt-2 flex w-max min-w-44 flex-col gap-0.5 rounded-xl border border-outline glass p-1 shadow-xl shadow-secondary/15 dark:shadow-black/50"
-			class:left-0={align === 'start'}
-			class:right-0={align === 'end'}
+			class="absolute top-full left-0 z-30 mt-2 flex w-max min-w-44 flex-col gap-0.5 rounded-xl border border-outline glass p-1 shadow-xl shadow-secondary/15 dark:shadow-black/50"
 			role="menu"
 			aria-label={label ?? 'Options'}
 			transition:drop
