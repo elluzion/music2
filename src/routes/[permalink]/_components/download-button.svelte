@@ -62,7 +62,7 @@
 
 			{#if open}
 				<div
-					class="absolute top-full left-0 z-30 mt-2 flex w-max min-w-44 flex-col gap-0.5 rounded-xl border border-outline glass p-1 shadow-xl shadow-secondary/15"
+					class="absolute top-full left-0 z-30 mt-2 flex w-max min-w-44 flex-col gap-0.5 rounded-xl border border-outline glass p-1 shadow-xl shadow-secondary/15 dark:shadow-black/50"
 					role="menu"
 					aria-label="Download options"
 				>
