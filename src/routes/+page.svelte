@@ -33,8 +33,9 @@
 </script>
 
 <!-- Header -->
-<div class="flex flex-col justify-end">
+<div class=" flex w-full items-end justify-between">
 	<span class="logo mb-2" role="img" aria-label="elluzion logo"></span>
+	<a class="text-sm text-secondary underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
 </div>
 <div class="about-card">
 	<p>🎹 producer/beatmaker</p>
