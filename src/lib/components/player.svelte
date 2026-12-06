@@ -43,6 +43,12 @@
 		});
 	}
 
+	/**
+	 * Share of the song already played, used to darken the mini player's
+	 * background up to the playhead. The expanded view has a real seekbar.
+	 */
+	let progress = $derived(player.duration > 0 ? Math.min(1, player.currentTime / player.duration) : 0);
+
 	// Load the new source whenever the current release changes.
 	$effect(() => {
 		const url = player.track?.fileUrl;
@@ -128,6 +134,9 @@
 	<div class="player-dock" in:fly={{ y: 24, duration: 320 }} out:fly={{ y: 24, duration: 200 }}>
 		<!-- <div class="player-scrim" aria-hidden="true"></div> -->
 		<div class="player-card" class:expanded={player.isExpanded} style="--player-hue: {player.hue ?? 348}">
+			<span class="mini-progress" class:is-hidden={player.isExpanded} style="--progress: {progress}" aria-hidden="true"
+			></span>
+
 			<!-- Collapsed -->
 			<div class="mini" class:is-hidden={player.isExpanded} inert={player.isExpanded} aria-hidden={player.isExpanded}>
 				<button
@@ -293,6 +302,19 @@
 
 	.player-card.expanded {
 		@apply h-44 rounded-[28px];
+	}
+
+	/* Fill the mini player's background up to the playhead, since the collapsed
+	   card has no seekbar of its own. Scaling keeps it off the layout path. */
+	.mini-progress {
+		@apply pointer-events-none absolute inset-0 origin-left transition-opacity duration-200;
+
+		background-color: hsl(var(--player-hue) 40% 58%);
+		transform: scaleX(var(--progress, 0));
+	}
+
+	.mini-progress.is-hidden {
+		@apply opacity-0;
 	}
 
 	.mini {
