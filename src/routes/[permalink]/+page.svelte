@@ -1,12 +1,14 @@
 <script lang="ts">
 	import Button from '#components/common/button.svelte';
-	import PlayerWidget from '#components/player-widget.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { dominantColor, hexToHue } from '#lib/helpers/colors.js';
+	import { formatDate } from '#lib/helpers/date.js';
+	import { player } from '#lib/state/player.svelte.js';
 	import { theme } from '#lib/state/theme.svelte.js';
 	import { page } from '$app/state';
-	import { onDestroy, onMount } from 'svelte';
-	import SongInfoSheet from './_components/song-info-sheet.svelte';
+	import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
+	import { onDestroy } from 'svelte';
+	import DownloadButton from './_components/download-button.svelte';
 
 	let { data } = $props();
 
@@ -16,48 +18,55 @@
 
 	let artImg = $state<HTMLImageElement>();
 
-	onMount(async () => {
-		if (!data.song) {
-			window.location.href = '/';
-			return;
-		}
+	let isCurrentTrack = $derived(player.track?.id === song?.id);
+	let isPlaying = $derived(isCurrentTrack && player.isPlaying);
+	let artworkHue = $state<{ id: number; hue: number } | null>(null);
 
-		if (!artImg) return;
+	$effect(() => {
+		const image = artImg;
+		const currentSong = song;
+		if (!image || !currentSong) return;
 
-		try {
-			let artColor = await dominantColor(artImg, 1);
-			artColor = `hsl(${hexToHue(artColor)} 50% 60%)`;
-			document.body.style.setProperty('--color-primary', artColor);
-			document.body.style.setProperty('--color-primary-hover', artColor);
-		} catch {
-			// The artwork may not be CORS-readable; leave the page unthemed.
-		}
+		let cancelled = false;
+
+		dominantColor(image, 1)
+			.then((color) => {
+				if (cancelled) return;
+
+				const hue = hexToHue(color);
+				const accent = `hsl(${hue} 50% 60%)`;
+
+				document.body.style.setProperty('--color-primary', accent);
+				document.body.style.setProperty('--color-primary-hover', accent);
+				artworkHue = { id: currentSong.id, hue };
+			})
+			.catch(() => {
+				// The artwork may not be CORS-readable; leave the page unthemed.
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	$effect(() => {
+		const artwork = artworkHue;
+		if (!artwork || !song) return;
+		if (artwork.id !== song.id) return;
+		if (player.track?.id === song.id) player.setHue(song.id, artwork.hue);
 	});
 
 	onDestroy(() => {
 		if (typeof document === 'undefined') return;
-
 		document.body.style.removeProperty('--color-primary');
 		document.body.style.removeProperty('--color-primary-hover');
 	});
 
-	// Keep the OS media controls in sync when navigating between releases,
-	// where the page component is reused instead of remounted.
-	$effect(() => {
-		if (!song) return;
-		if (!('mediaSession' in navigator) || !navigator.mediaSession) return;
-
-		navigator.mediaSession.metadata = new MediaMetadata({
-			title: song.title,
-			artist: song.artists.join(', '),
-			artwork: [
-				{
-					src: song.artUrl,
-					type: 'image/png'
-				}
-			]
-		});
-	});
+	function togglePlay() {
+		if (!song.fileUrl) return;
+		player.setSong(song);
+		player.togglePlay();
+	}
 </script>
 
 <svelte:head>
@@ -70,27 +79,59 @@
 </svelte:head>
 
 {#if song}
-	<!-- Head -->
-	<div class="flex flex-col items-center gap-4 py-4 pb-4">
-		<div class="mb-8 flex aspect-square max-h-100 w-full max-w-100 flex-col items-center justify-center gap-8">
-			<div class="relative mt-16 w-1/2">
-				<img
-					bind:this={artImg}
-					src={song.artUrl}
-					alt={song.title}
-					class="relative w-full rounded-3xl"
-					crossorigin="anonymous"
-				/>
+	<div class="flex flex-col gap-6 pt-4">
+		<!-- Head -->
+		<div class="flex flex-col items-center gap-1">
+			<div class="mt-12 mb-8 w-1/2 max-w-72">
+				<img bind:this={artImg} src={song.artUrl} alt={song.title} class="w-full rounded-3xl" crossorigin="anonymous" />
 			</div>
-			<div class="flex flex-col items-center gap-1 *:text-center">
-				<h2>{song.title}</h2>
-				<p class="font-medium">{song.artists.join(', ')}</p>
+
+			<h2 class="py-0 text-center">{song.title}</h2>
+			<span class="block text-center text-lg font-medium text-secondary">{song.artists.join(', ')}</span>
+
+			<!-- Metadata -->
+			<div class="mt-6 flex w-full flex-wrap items-center gap-2">
+				{#if song.fileUrl}
+					<Button
+						variant="primary"
+						rounded
+						size="icon"
+						hoverAnim
+						aria-label={isPlaying ? 'Pause' : 'Play'}
+						onclick={togglePlay}
+					>
+						{#if isPlaying}
+							<IconPlayerPause size={16} />
+						{:else}
+							<IconPlayerPlay size={16} />
+						{/if}
+					</Button>
+				{/if}
+
+				{#if song.downloadLinks.length > 0}
+					{#key song.id}
+						<DownloadButton links={song.downloadLinks} />
+					{/key}
+				{/if}
+
+				<span class="meta-chip">📅 {formatDate(song.releaseDate)}</span>
+
+				{#if song.tempo}
+					<span class="meta-chip">🚶 {song.tempo}BPM</span>
+				{/if}
+
+				{#if song.key}
+					<span class="meta-chip">🎹 {song.key}</span>
+				{/if}
+
+				{#if song.genre}
+					<span class="meta-chip">✨ {song.genre}</span>
+				{/if}
+
+				<span class="meta-chip">💿 {song.label ?? 'Self-released'}</span>
 			</div>
 		</div>
-		<!-- Player -->
-		{#if song.fileUrl}
-			<PlayerWidget fileUrl={song.fileUrl} />
-		{/if}
+
 		<!-- Links -->
 		<div class="flex w-full flex-col gap-2">
 			{#each streamLinks as link, i (link.id)}
@@ -110,7 +151,13 @@
 				</Button>
 			{/each}
 		</div>
-
-		<SongInfoSheet {song} />
 	</div>
 {/if}
+
+<style lang="postcss">
+	@reference '../../app.css';
+
+	.meta-chip {
+		@apply flex h-10 items-center gap-1.5 rounded-full bg-surface px-3 text-sm font-medium whitespace-nowrap text-secondary;
+	}
+</style>

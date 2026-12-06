@@ -8,6 +8,8 @@
 		max?: number;
 		step?: number;
 		defaultValue?: number[];
+		/** `onPrimary` is for sliders that sit on a coloured surface. */
+		tone?: 'default' | 'onPrimary';
 		[key: string]: any;
 		onchange?: (num: number) => void;
 	}
@@ -18,6 +20,7 @@
 		max = 100,
 		step = 1,
 		defaultValue = [30],
+		tone = 'default',
 		onchange = undefined,
 		...rest
 	}: Props = $props();
@@ -44,14 +47,32 @@
 </script>
 
 <span use:melt={$root} {...rest} class="relative flex h-5 w-50 items-center {rest.class}">
-	<span class="h-1 w-full rounded-full bg-secondary/25">
-		<span use:melt={$range} style="width: {(100 * value) / max}%;" class="block h-1 w-full rounded-full bg-primary"
+	<span class="slider-track h-1 w-full rounded-full bg-secondary/25" class:on-primary={tone === 'onPrimary'}>
+		<span
+			use:melt={$range}
+			style="width: {(100 * value) / max}%;"
+			class="slider-range block h-1 w-full rounded-full bg-primary"
+			class:on-primary={tone === 'onPrimary'}
 		></span>
 	</span>
 
 	<span
 		use:melt={$thumbs[0]}
 		style="position: absolute; translate: -50%; left: calc(100% * {value / max});"
-		class="h-4 w-4 rounded-full bg-primary transition-transform focus:scale-125 focus:ring-0"
+		class="slider-thumb h-4 w-4 rounded-full bg-primary transition-transform focus:scale-125 focus:ring-0"
+		class:on-primary={tone === 'onPrimary'}
 	></span>
 </span>
+
+<style lang="postcss">
+	@reference '../../../app.css';
+
+	.on-primary {
+		@apply bg-onPrimary/30;
+	}
+
+	.slider-range.on-primary,
+	.slider-thumb.on-primary {
+		@apply bg-onPrimary;
+	}
+</style>

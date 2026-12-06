@@ -1,5 +1,7 @@
 <script lang="ts">
 	import BackButton from '#components/back-button.svelte';
+	import Player from '#components/player.svelte';
+	import Scrollbar from '#components/scrollbar.svelte';
 	import ThemeToggle from '#components/theme-toggle.svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -10,35 +12,46 @@
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
 
+		const root = document.documentElement;
+		const isBackNav = navigation.type === 'popstate' && navigation.delta !== undefined && navigation.delta < 0;
+
+		// Browser chrome is hidden before either page is captured, so it is in
+		// neither snapshot and cannot slide with the page.
+		root.classList.add('is-transitioning', isBackNav ? 'back' : 'forward');
+		const cleanup = () => root.classList.remove('is-transitioning', 'forward', 'back');
+
 		return new Promise((resolve) => {
 			document
 				.startViewTransition(async () => {
-					const isBackNav = navigation.type === 'popstate' && navigation.delta !== undefined && navigation.delta < 0;
-					document.querySelector('html')?.classList.add(isBackNav ? 'back' : 'forward');
-
 					resolve();
 					await navigation.complete;
 				})
-				.finished.then(() => {
-					document.querySelector('html')?.classList.remove('forward', 'back');
-				});
+				.finished.then(cleanup, cleanup);
 		});
 	});
 
+	let lenis: Lenis | null = null;
+
 	onMount(() => {
 		// Lenis scroll
-		const lenis = new Lenis({
+		const instance = new Lenis({
 			duration: 0.6,
 			easing: (x) => 1 - Math.pow(1 - x, 5)
 		});
+		lenis = instance;
 
 		function raf(time: number) {
-			lenis.raf(time);
+			instance.raf(time);
 			requestAnimationFrame(raf);
 		}
 
 		requestAnimationFrame(raf);
 	});
+
+	function scrollPage(top: number) {
+		if (lenis) lenis.scrollTo(top, { immediate: true });
+		else window.scrollTo({ top });
+	}
 </script>
 
 {#if page.url.pathname !== '/'}
@@ -57,6 +70,9 @@
 	</footer>
 </div>
 
+<Player />
+<Scrollbar onscroll={scrollPage} />
+
 <style lang="postcss">
 	@reference '../app.css';
 
@@ -68,8 +84,8 @@
 		@apply mt-auto flex w-full items-center justify-center py-5;
 	}
 
-	:global(body.has-info-sheet) .site-footer {
-		@apply mb-22;
+	:global(body.has-player) .site-footer {
+		@apply mb-20;
 	}
 
 	.footer-text {
@@ -162,6 +178,13 @@
 	::view-transition-group(back-button),
 	::view-transition-old(back-button),
 	::view-transition-new(back-button) {
+		animation: none;
+	}
+
+	/* The player keeps its own layer; the page moves underneath it. */
+	::view-transition-group(player),
+	::view-transition-old(player),
+	::view-transition-new(player) {
 		animation: none;
 	}
 
