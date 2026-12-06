@@ -6,8 +6,9 @@
 	import { player } from '#lib/state/player.svelte.js';
 	import { theme } from '#lib/state/theme.svelte.js';
 	import { page } from '$app/state';
-	import { IconDownload, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
+	import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
 	import { onDestroy } from 'svelte';
+	import DownloadButton from './_components/download-button.svelte';
 
 	let { data } = $props();
 
@@ -108,16 +109,9 @@
 				{/if}
 
 				{#if song.downloadLinks.length > 0}
-					<Button
-						variant="primary"
-						rounded
-						class="flex h-10! items-center justify-center gap-2 px-3!"
-						hoverAnim
-						onclick={() => window.open(song.downloadLinks[0].url, '_blank')}
-					>
-						<IconDownload size={16} />
-						Download
-					</Button>
+					{#key song.id}
+						<DownloadButton links={song.downloadLinks} />
+					{/key}
 				{/if}
 
 				<span class="meta-chip">📅 {formatDate(song.releaseDate)}</span>
