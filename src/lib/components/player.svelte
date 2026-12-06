@@ -285,7 +285,7 @@
 	}
 
 	.player-card.expanded {
-		@apply h-48 rounded-[28px];
+		@apply h-44 rounded-[28px];
 	}
 
 	.mini {
@@ -305,14 +305,14 @@
 	}
 
 	.mini-play {
-		@apply absolute inset-0 m-auto flex h-9 w-9 items-center justify-center rounded-full bg-surface shadow-md;
+		@apply absolute inset-0 m-auto flex h-9 w-9 items-center justify-center rounded-full bg-surface shadow-md cursor-pointer;
 		@apply transition-transform duration-200 ease-out hover:scale-105 active:scale-95;
 
 		color: hsl(var(--player-hue, 348) 42% 38%);
 	}
 
 	.play-button {
-		@apply flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface;
+		@apply flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface cursor-pointer;
 		@apply transition-transform duration-200 ease-out hover:scale-105 active:scale-95;
 
 		color: hsl(var(--player-hue, 348) 42% 38%);
@@ -324,7 +324,7 @@
 	}
 
 	.icon-button {
-		@apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-onPrimary/80;
+		@apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-onPrimary/80 cursor-pointer;
 		@apply transition-colors duration-200 hover:bg-onPrimary/10 hover:text-onPrimary;
 	}
 
