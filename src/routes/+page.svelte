@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ChevronSelect from '#components/chevron-select.svelte';
 	import Badge from '#components/common/badge.svelte';
+	import DropdownMenu from '#components/common/dropdown-menu.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { storedState } from '#lib/state/stored-state.svelte.js';
 	import { IconLayoutGrid, IconList, IconPlaylistAdd } from '@tabler/icons-svelte';
@@ -59,8 +59,10 @@
 
 	<!-- Song List -->
 	<div class="song-list-type-selector">
-		<ChevronSelect
+		<DropdownMenu
 			bind:value={trackListType.value}
+			variant="plain"
+			chevron="start"
 			items={[
 				{
 					label: 'List',
