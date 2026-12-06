@@ -2,7 +2,16 @@
 	import Button from '#components/common/button.svelte';
 	import type { DownloadLink } from '#lib/types/song.js';
 	import { IconChevronDown, IconDownload } from '@tabler/icons-svelte';
-	import { fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
+
+	/** Drop in with a fade and unblur; Svelte's blur transition has no movement. */
+	function drop(_node: HTMLElement, { duration = 160 } = {}) {
+		return {
+			duration,
+			easing: cubicOut,
+			css: (t: number) => `opacity: ${t}; filter: blur(${(1 - t) * 6}px); transform: translateY(${(1 - t) * -6}px)`
+		};
+	}
 
 	interface Props {
 		links: DownloadLink[];
@@ -66,7 +75,7 @@
 					class="absolute top-full left-0 z-30 mt-2 flex w-max min-w-44 flex-col gap-0.5 rounded-xl border border-outline glass p-1 shadow-xl shadow-secondary/15 dark:shadow-black/50"
 					role="menu"
 					aria-label="Download options"
-					transition:fly={{ y: -4, duration: 140 }}
+					transition:drop
 				>
 					{#each links as link (link.url)}
 						<a
