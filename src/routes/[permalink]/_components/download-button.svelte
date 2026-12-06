@@ -2,6 +2,7 @@
 	import Button from '#components/common/button.svelte';
 	import type { DownloadLink } from '#lib/types/song.js';
 	import { IconChevronDown, IconDownload } from '@tabler/icons-svelte';
+	import { fly } from 'svelte/transition';
 
 	interface Props {
 		links: DownloadLink[];
@@ -65,6 +66,7 @@
 					class="absolute top-full left-0 z-30 mt-2 flex w-max min-w-44 flex-col gap-0.5 rounded-xl border border-outline glass p-1 shadow-xl shadow-secondary/15 dark:shadow-black/50"
 					role="menu"
 					aria-label="Download options"
+					transition:fly={{ y: -4, duration: 140 }}
 				>
 					{#each links as link (link.url)}
 						<a
