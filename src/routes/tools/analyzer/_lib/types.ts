@@ -47,3 +47,43 @@ export type WorkerUpdate = {
 	status?: WorkerStatus;
 	error?: string;
 };
+
+export type WaveformPeaks = {
+	/** Peak magnitudes above the centre line, 0 to 1. */
+	upper: number[];
+	/** Peak magnitudes below the centre line, 0 to 1. */
+	lower: number[];
+};
+
+/**
+ * A finished analysis. Everything needed to show the result again is plain
+ * data, so records can be kept in session storage for the life of the tab. The
+ * audio file itself is not stored; it is kept in memory for the session.
+ */
+export type AnalysisRecord = {
+	id: string;
+	name: string;
+	size: number;
+	/** MIME type, used when the extension is missing or unusual. */
+	type: string;
+	duration: number;
+	channels: number;
+	/** Derived from size and duration for compressed formats. */
+	bitrate?: number;
+	peaks?: WaveformPeaks;
+	result: WorkerData;
+	createdAt: number;
+};
+
+/** A file currently moving through the analysis queue. */
+export type LiveAnalysis = {
+	id: string;
+	file: File;
+	name: string;
+	size: number;
+	type: string;
+	info?: { duration: number; channels: number };
+	bitrate?: number;
+	peaks?: WaveformPeaks;
+	result: WorkerData;
+};

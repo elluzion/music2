@@ -1,4 +1,4 @@
-import { TARGET_SAMPLE_RATE } from './types.js';
+import { TARGET_SAMPLE_RATE, type WaveformPeaks } from './types.js';
 
 /** Formats the browser can usually decode on all platforms. */
 export const ALLOWED_EXTENSIONS = ['mp3', 'wav', 'flac', 'ogg', 'oga', 'opus', 'm4a', 'aac'] as const;
@@ -47,13 +47,6 @@ function copyChannel(channel: Float32Array) {
 	return new Float32Array(channel);
 }
 
-export type WaveformPeaks = {
-	/** Peak magnitudes above the centre line, 0 to 1. */
-	upper: number[];
-	/** Peak magnitudes below the centre line, 0 to 1. */
-	lower: number[];
-};
-
 /**
  * Reduces the decoded signal to one min/max pair per column so the page can
  * draw the track's actual shape. Peaks are normalised against the loudest
@@ -96,9 +89,19 @@ export function isSupportedAudioFile(file: File) {
 	return (ALLOWED_EXTENSIONS as readonly string[]).includes(extension);
 }
 
-export function fileTypeLabel(file: File) {
-	const extension = getFileExtension(file.name);
-	return extension ? extension.toUpperCase() : file.type || 'Audio';
+export function fileTypeLabel(name: string, type?: string) {
+	const extension = getFileExtension(name);
+	return extension ? extension.toUpperCase() : type || 'Audio';
+}
+
+/** Estimated bitrate for compressed files; lossless formats do not report one. */
+export function estimateBitrate(name: string, size: number, duration: number) {
+	if (!Number.isFinite(duration) || duration <= 0) return undefined;
+
+	const label = fileTypeLabel(name);
+	if (label === 'WAV' || label === 'FLAC') return undefined;
+
+	return Math.round((size * 8) / duration / 1000);
 }
 
 export function formatFileSize(bytes: number) {

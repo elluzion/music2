@@ -52,21 +52,25 @@
 		if (result.loudness) {
 			const peakIsNumber = Number.isFinite(result.loudness.peak);
 			const peak = peakIsNumber ? result.loudness.peak.toFixed(1) : '—';
+			const overallIsNumber = Number.isFinite(result.loudness.overall);
+			const overall = overallIsNumber ? result.loudness.overall.toFixed(1) : '—';
+			const rangeIsNumber = Number.isFinite(result.loudness.range);
+			const range = rangeIsNumber ? result.loudness.range.toFixed(1) : '—';
 
 			items.push(
 				{
 					label: 'Loudness',
 					icon: IconVolume,
-					value: result.loudness.overall.toFixed(1),
-					unit: 'LUFS',
-					copyValue: `${result.loudness.overall.toFixed(1)} LUFS`
+					value: overall,
+					unit: overallIsNumber ? 'LUFS' : '',
+					copyValue: overallIsNumber ? `${overall} LUFS` : overall
 				},
 				{
 					label: 'Loudness range',
 					icon: IconArrowsUpDown,
-					value: result.loudness.range.toFixed(1),
-					unit: 'LU',
-					copyValue: `${result.loudness.range.toFixed(1)} LU`
+					value: range,
+					unit: rangeIsNumber ? 'LU' : '',
+					copyValue: rangeIsNumber ? `${range} LU` : range
 				},
 				{
 					label: 'Sample peak',

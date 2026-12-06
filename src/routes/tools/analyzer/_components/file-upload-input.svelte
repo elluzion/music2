@@ -5,13 +5,14 @@
 	interface Props {
 		isLoading: boolean;
 		statusMessage: string;
-		/** 0 to 1. */
+		/** Overall progress of the batch, 0 to 1. */
 		progress: number;
-		onSubmit: (file: File) => void;
-		onError?: (message: string) => void;
+		/** 1-based position of the track being analyzed and how many are queued. */
+		trackPosition?: { index: number; total: number };
+		onSubmit: (files: File[], rejected: string[]) => void;
 	}
 
-	let { isLoading, statusMessage, progress, onSubmit, onError }: Props = $props();
+	let { isLoading, statusMessage, progress, trackPosition, onSubmit }: Props = $props();
 
 	let input = $state<HTMLInputElement>();
 	let isDragging = $state(false);
@@ -19,29 +20,36 @@
 	const acceptedTypes = ALLOWED_EXTENSIONS.map((extension) => `.${extension}`).join(',');
 	const formatLabel = 'MP3 · WAV · FLAC · OGG · M4A';
 
-	function submit(file: File | undefined) {
-		if (!file || isLoading) return;
+	function submit(fileList: FileList | null | undefined) {
+		if (!fileList || isLoading) return;
 
-		if (!isSupportedAudioFile(file)) {
-			onError?.(`"${file.name}" is not a supported audio file (${formatLabel}).`);
-			return;
+		const files: File[] = [];
+		const rejected: string[] = [];
+
+		for (const file of Array.from(fileList)) {
+			if (!isSupportedAudioFile(file)) {
+				rejected.push(`"${file.name}" is not a supported audio file (${formatLabel}).`);
+				continue;
+			}
+
+			if (file.size > MAX_FILE_SIZE) {
+				rejected.push(`"${file.name}" is larger than ${formatFileSize(MAX_FILE_SIZE)}.`);
+				continue;
+			}
+
+			files.push(file);
 		}
 
-		if (file.size > MAX_FILE_SIZE) {
-			onError?.(`"${file.name}" is larger than ${formatFileSize(MAX_FILE_SIZE)}.`);
-			return;
-		}
+		onSubmit(files, rejected);
 
-		onSubmit(file);
-
-		// Allow selecting the same file again.
+		// Allow selecting the same files again.
 		if (input) input.value = '';
 	}
 
 	function handleDrop(event: DragEvent) {
 		event.preventDefault();
 		isDragging = false;
-		submit(event.dataTransfer?.files?.[0]);
+		submit(event.dataTransfer?.files);
 	}
 
 	function handleDragLeave(event: DragEvent) {
@@ -49,6 +57,17 @@
 			isDragging = false;
 		}
 	}
+
+	let detail = $derived.by(() => {
+		if (isLoading) {
+			const percent = `${Math.round(progress * 100)}%`;
+			return trackPosition && trackPosition.total > 1
+				? `${trackPosition.index} of ${trackPosition.total} · ${percent}`
+				: percent;
+		}
+
+		return formatLabel;
+	});
 </script>
 
 <div
@@ -86,11 +105,11 @@
 				<IconUpload size={24} />
 			{/if}
 			<span>
-				{isLoading ? statusMessage || 'Analyzing' : 'Drop an audio file or click to browse'}
+				{isLoading ? statusMessage || 'Analyzing' : 'Drop audio files or click to browse'}
 			</span>
 		</span>
-		<span class="font-mono text-xs text-secondary">
-			{isLoading ? `${Math.round(progress * 100)}%` : formatLabel}
+		<span class="font-mono text-xs text-secondary tabular-nums">
+			{detail}
 		</span>
 	</button>
 
@@ -99,8 +118,9 @@
 		id="audio-file-upload"
 		type="file"
 		accept={acceptedTypes}
+		multiple
 		class="sr-only"
 		disabled={isLoading}
-		onchange={(event) => submit(event.currentTarget.files?.[0])}
+		onchange={(event) => submit(event.currentTarget.files)}
 	/>
 </div>
