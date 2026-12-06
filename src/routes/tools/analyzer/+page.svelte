@@ -128,35 +128,33 @@
 	<meta name="description" content="Analyze the key, tempo and loudness of an audio file locally in your browser." />
 </svelte:head>
 
-<div class="page-wrapper">
-	<div class="flex flex-col gap-1">
-		<h2>Audio analyzer</h2>
-	</div>
-
-	<FileUploadInput
-		{isLoading}
-		{statusMessage}
-		{progress}
-		onSubmit={analyze}
-		onError={(message) => (errorMessage = message)}
-	/>
-
-	{#if errorMessage}
-		<div class="flex items-start gap-3 rounded-2xl bg-surface p-4 ring-1 ring-primary/30">
-			<IconAlertCircle size={20} class="text-primary" />
-			<p class="text-sm">{errorMessage}</p>
-		</div>
-	{/if}
-
-	{#if file}
-		{#key file}
-			<TrackSleeve {file} {info} {bitrate} {peaks} />
-		{/key}
-	{/if}
-
-	{#if result.keyData || result.tempo || result.loudness}
-		<div class="flex flex-col gap-3">
-			<ResultReport {result} />
-		</div>
-	{/if}
+<div class="flex flex-col gap-1">
+	<h2>Audio analyzer</h2>
 </div>
+
+<FileUploadInput
+	{isLoading}
+	{statusMessage}
+	{progress}
+	onSubmit={analyze}
+	onError={(message) => (errorMessage = message)}
+/>
+
+{#if errorMessage}
+	<div class="flex items-start gap-3 rounded-2xl bg-surface p-4 ring-1 ring-primary/30">
+		<IconAlertCircle size={20} class="text-primary" />
+		<p class="text-sm">{errorMessage}</p>
+	</div>
+{/if}
+
+{#if file}
+	{#key file}
+		<TrackSleeve {file} {info} {bitrate} {peaks} />
+	{/key}
+{/if}
+
+{#if result.keyData || result.tempo || result.loudness}
+	<div class="flex flex-col gap-3">
+		<ResultReport {result} />
+	</div>
+{/if}

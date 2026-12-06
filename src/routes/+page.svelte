@@ -32,88 +32,86 @@
 	const outOptions = { duration: 200, amount: 5 };
 </script>
 
-<div class="page-wrapper">
-	<!-- Header -->
-	<div class="flex flex-col justify-end">
-		<span class="logo mb-2" role="img" aria-label="elluzion logo"></span>
-	</div>
-	<div class="about-card">
-		<p>🎹 producer/beatmaker</p>
-		<p>✨ 1 mil + streams</p>
-	</div>
-	<div class="socials-list">
-		{#each socials as social (social.id)}
-			<a href={social.link} target="_blank" style="background-color: {social.platform.color};">
-				<social.platform.icon size={20} color={social.platform.foregroundColor === 'light' ? '#FFFFFF' : '#000000'} />
-			</a>
+<!-- Header -->
+<div class="flex flex-col justify-end">
+	<span class="logo mb-2" role="img" aria-label="elluzion logo"></span>
+</div>
+<div class="about-card">
+	<p>🎹 producer/beatmaker</p>
+	<p>✨ 1 mil + streams</p>
+</div>
+<div class="socials-list">
+	{#each socials as social (social.id)}
+		<a href={social.link} target="_blank" style="background-color: {social.platform.color};">
+			<social.platform.icon size={20} color={social.platform.foregroundColor === 'light' ? '#FFFFFF' : '#000000'} />
+		</a>
+	{/each}
+</div>
+<a class="playlist-banner" href={data.playlistUrl} target="_blank">
+	<IconPlaylistAdd color="#1DB954" />
+	<p>
+		subscribe to my
+		<span class="text-[#1DB954] underline underline-offset-4">spotify playlist</span>
+		to stay updated.
+	</p>
+</a>
+
+<!-- Song List -->
+<div class="song-list-type-selector">
+	<DropdownMenu
+		bind:value={trackListType.value}
+		variant="plain"
+		chevron="start"
+		items={[
+			{
+				label: 'List',
+				value: 'list',
+				icon: IconList
+			},
+			{
+				label: 'Grid',
+				value: 'grid',
+				icon: IconLayoutGrid
+			}
+		]}
+	/>
+</div>
+{#if trackListType.value === 'list'}
+	<div class="song-item-list" in:blur={inOptions} out:blur={outOptions}>
+		{#each Object.entries(songsGroupedByYear).reverse() as [year, songs]}
+			<span class="song-year-title">{year}</span>
+			{#each songs as song}
+				<a class="song-item" href="/{song.permalink}">
+					<img src={song.artUrl} alt={song.title} />
+					<div class="song-item-text">
+						<h5>{song.title}</h5>
+						<p>
+							{song.artists.join(', ')}
+							<Badge variant="surfaceVariant">{song.genre}</Badge>
+						</p>
+					</div>
+				</a>
+			{/each}
 		{/each}
 	</div>
-	<a class="playlist-banner" href={data.playlistUrl} target="_blank">
-		<IconPlaylistAdd color="#1DB954" />
-		<p>
-			subscribe to my
-			<span class="text-[#1DB954] underline underline-offset-4">spotify playlist</span>
-			to stay updated.
-		</p>
-	</a>
-
-	<!-- Song List -->
-	<div class="song-list-type-selector">
-		<DropdownMenu
-			bind:value={trackListType.value}
-			variant="plain"
-			chevron="start"
-			items={[
-				{
-					label: 'List',
-					value: 'list',
-					icon: IconList
-				},
-				{
-					label: 'Grid',
-					value: 'grid',
-					icon: IconLayoutGrid
-				}
-			]}
-		/>
+{:else}
+	<div class="song-item-grid" in:blur={inOptions} out:blur={outOptions}>
+		{#each Object.entries(songsGroupedByYear).reverse() as [year, songs]}
+			<span class="song-year-title">{year}</span>
+			{#each songs as song}
+				<a class="song-item" href="/{song.permalink}">
+					<img src={song.artUrl} alt={song.title} />
+					<div class="song-item-text">
+						<h5>{song.title}</h5>
+						<p>
+							{song.artists.join(', ')}
+						</p>
+					</div>
+				</a>
+			{/each}
+		{/each}
 	</div>
-	{#if trackListType.value === 'list'}
-		<div class="song-item-list" in:blur={inOptions} out:blur={outOptions}>
-			{#each Object.entries(songsGroupedByYear).reverse() as [year, songs]}
-				<span class="song-year-title">{year}</span>
-				{#each songs as song}
-					<a class="song-item" href="/{song.permalink}">
-						<img src={song.artUrl} alt={song.title} />
-						<div class="song-item-text">
-							<h5>{song.title}</h5>
-							<p>
-								{song.artists.join(', ')}
-								<Badge variant="surfaceVariant">{song.genre}</Badge>
-							</p>
-						</div>
-					</a>
-				{/each}
-			{/each}
-		</div>
-	{:else}
-		<div class="song-item-grid" in:blur={inOptions} out:blur={outOptions}>
-			{#each Object.entries(songsGroupedByYear).reverse() as [year, songs]}
-				<span class="song-year-title">{year}</span>
-				{#each songs as song}
-					<a class="song-item" href="/{song.permalink}">
-						<img src={song.artUrl} alt={song.title} />
-						<div class="song-item-text">
-							<h5>{song.title}</h5>
-							<p>
-								{song.artists.join(', ')}
-							</p>
-						</div>
-					</a>
-				{/each}
-			{/each}
-		</div>
-	{/if}
-</div>
+{/if}
 
 <style lang="postcss">
 	@reference '../app.css';

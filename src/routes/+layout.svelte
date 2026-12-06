@@ -1,10 +1,12 @@
 <script lang="ts">
 	import BackButton from '#components/back-button.svelte';
+	import PageLoader from '#components/page-loader.svelte';
 	import Player from '#components/player.svelte';
 	import Scrollbar from '#components/scrollbar.svelte';
 	import ThemeToggle from '#components/theme-toggle.svelte';
+	import { pageLoader } from '#lib/state/page-loader.svelte.js';
 	import { onNavigate } from '$app/navigation';
-	import { page } from '$app/state';
+	import { navigating, page } from '$app/state';
 	import Lenis from 'lenis';
 	import { onMount } from 'svelte';
 	import '../app.css';
@@ -48,6 +50,16 @@
 		requestAnimationFrame(raf);
 	});
 
+	/** The first page stays covered until its fonts are ready. */
+	let booted = $state(false);
+
+	onMount(() => {
+		const fonts = document.fonts?.ready ?? Promise.resolve();
+		fonts.then(() => (booted = true));
+	});
+
+	let busy = $derived(!booted || navigating.to !== null || pageLoader.isHeld);
+
 	function scrollPage(top: number) {
 		if (lenis) lenis.scrollTo(top, { immediate: true });
 		else window.scrollTo({ top });
@@ -61,7 +73,7 @@
 	<slot></slot>
 	<footer class="site-footer">
 		<p class="footer-text">
-			<span>© {new Date().getFullYear()} &lt;elluzion/&gt;;</span>
+			<span>© {new Date().getFullYear()} &lt;elluzion/&gt;</span>
 			<ThemeToggle />
 			{#if page.url.pathname !== '/tools'}
 				<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
@@ -71,6 +83,7 @@
 </div>
 
 <Player />
+<PageLoader {busy} />
 <Scrollbar onscroll={scrollPage} />
 
 <style lang="postcss">
@@ -94,7 +107,7 @@
 
 	@media (min-width: 600px) {
 		.page-wrapper {
-			@apply ml-[50vw] max-w-150 -translate-x-1/2 px-0;
+			@apply mx-auto max-w-150 px-0;
 		}
 	}
 
