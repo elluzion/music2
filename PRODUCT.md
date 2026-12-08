@@ -14,7 +14,7 @@ Secondary: fellow producers and DJs looking for edits, remixes and downloads, an
 
 ## Product Purpose
 
-A single, artist-owned home for everything Elluzion releases: a newest-first archive of originals, remixes, flips and VIPs, each with artwork, credits, measured facts and links out to every streaming service, plus in-page previews where a file exists. It also hosts small browser-local production tools — currently an audio analyzer and a link to a SoundCloud downloader — that make the site useful to other producers.
+A single, artist-owned home for everything Elluzion releases: a newest-first archive of originals, remixes, flips and VIPs, each with artwork, credits, measured facts and links out to every streaming service, plus in-page previews where a file exists. It also hosts small browser-local production tools — currently an audio analyzer — that make the site useful to other producers.
 
 Success means a fan reaches a listen link in one tap, and a producer can get a release's facts (or a track's key, tempo and loudness) without leaving the site or uploading a file.
 
@@ -24,16 +24,16 @@ An artist-owned release archive, not a page on a platform. It is not locked to o
 
 ## Operating Context
 
-Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other social profiles; desktop visitors get the same centered 600px shelf. Publishing happens by editing one YAML file and redeploying a SvelteKit site — there is no CMS, login or database. Releases may carry a local MP3 preview, outbound streaming links, and Google Drive download links for edits and instrumentals. The tools page is a real second destination and links out to an external downloader at `tools.elluzion.space`.
+Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other social profiles; desktop visitors get the same centered 600px shelf. Publishing happens by editing one YAML file and redeploying a SvelteKit site — there is no CMS, login or database. Releases may carry a local MP3 preview, outbound streaming links, and Google Drive download links for edits and instrumentals. The tools page is a real second destination built around the analyzer.
 
 ## Capabilities and Constraints
 
-- 26 releases currently published, spanning July 2022 to October 2026: originals, remixes, flips and VIPs, listed newest first.
+- 27 releases currently published, spanning July 2022 to November 2026: originals, remixes, flips and VIPs, listed newest first. A release with `hiddenBeforeRelease: true` is withheld server-side until its release date.
 - List and grid catalog views, persisted per browser; light/dark theme, persisted per browser.
 - Release pages show artwork, artist credits, genre, release date, label, tempo, key, outbound streaming buttons resolved by domain, a download control when files exist, and the metadata as a wrap of pills beneath the cover.
-- A persistent, expandable bottom player follows the release you started, with its artwork colour, across pages. It only takes a new release when its Play control is pressed, so browsing release pages does not interrupt what is playing. Playback fades in when it starts and fades out when it pauses or the player is dismissed. It uses Media Session metadata when the release has a local preview track; four preview MP3s ship with the site.
+- A persistent, expandable bottom player follows the release you started, with its artwork colour, across pages. It only takes a new release when its Play control is pressed, so browsing release pages does not interrupt what is playing. Playback fades in when it starts and fades out when it pauses or the player is dismissed. It uses Media Session metadata when the release has a local preview track; every release ships a preview MP3 under `static/tracks/`.
 - Outbound links to Spotify, Apple Music, SoundCloud, YouTube, Deezer, Tidal, Amazon Music and Pandora. Playback, purchase and downloads happen on those third-party services or Google Drive.
-- Audio analyzer reports key, tempo, EBU R128 integrated loudness, loudness range and sample peak, processed in a Web Worker; results are copyable. Files never leave the device.
+- Audio analyzer reports key, tempo, EBU R128 integrated loudness, loudness range and sample peak, processed in a Web Worker; results are copyable, batches run through a queue, and the last 12 analyses are kept in session storage. Files never leave the device.
 - An Instagram reel route redirects to the reel's media and exposes embed/preview metadata.
 - No accounts, database, CMS, payments, comments or server-side user data.
 - All content — releases, stream links, downloads, socials and the playlist URL — is edited only in `src/lib/data/content.yaml`; no environment variables are required.
@@ -50,7 +50,7 @@ Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other s
 ## Evidence on Hand
 
 - `src/lib/data/content.yaml` — 26 real releases with titles, dates, genres, labels, tempos, keys, artists, stream links and Drive downloads.
-- `static/tracks/` — four real preview MP3s: Wilderness, I Still Love You, Sing For You (flip), Hands On You (remix).
+- `static/tracks/` — a preview MP3 for every one of the 27 releases.
 - `static/elluzion-textlogo.svg`, `static/image-card-bg.svg`, `static/zigzag.svg`, and the favicon set.
 - Real streaming and social profile URLs.
 - No testimonials, press quotes, case studies, benchmarks or photography exist; future work must not invent them.
@@ -60,5 +60,5 @@ Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other s
 1. **One tap to the music.** Every path ends at a listen; artwork and the primary action lead, and chrome recedes.
 2. **Facts are the flex.** Credits, BPM, key, label, edits and formats are first-class content, not metadata buried after a pitch.
 3. **Artist-owned, platform-neutral.** The catalog belongs to the artist; streaming services are exits, not the house.
-4. **Tools earn their place.** The analyzer and downloader give producers real utility, and they respect privacy by working on-device.
+4. **Tools earn their place.** The analyzer gives producers real utility, and it respects privacy by working on-device.
 5. **One person can still publish.** A single YAML file plus a redeploy remains the entire publishing workflow.
