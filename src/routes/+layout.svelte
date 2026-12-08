@@ -8,8 +8,10 @@
 	import { onNavigate } from '$app/navigation';
 	import { navigating, page } from '$app/state';
 	import Lenis from 'lenis';
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import '../app.css';
+
+	let { children }: { children: Snippet } = $props();
 
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
@@ -70,7 +72,7 @@
 	<BackButton />
 {/if}
 <div class="page-wrapper">
-	<slot></slot>
+	{@render children()}
 	<footer class="site-footer">
 		<p class="footer-text">
 			<span>© {new Date().getFullYear()} &lt;elluzion/&gt;</span>

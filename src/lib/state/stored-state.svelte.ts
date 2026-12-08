@@ -3,22 +3,15 @@ import { browser } from '$app/env';
 class StoredState<T> {
 	value = $state<T>() as T;
 	key = '';
-	storage: Storage = localStorage;
+	storage: Storage | undefined = browser ? localStorage : undefined;
 
 	constructor(key: string, value: T, storage: 'local' | 'session' = 'local') {
 		this.key = key;
 		this.value = value;
 
-		switch (storage) {
-			case 'local':
-				this.storage = localStorage;
-				break;
-			case 'session':
-				this.storage = sessionStorage;
-				break;
-		}
-
 		if (browser) {
+			this.storage = storage === 'session' ? sessionStorage : localStorage;
+
 			const item = this.storage.getItem(key);
 			if (item) {
 				try {
@@ -31,7 +24,7 @@ class StoredState<T> {
 		}
 
 		$effect(() => {
-			if (this.value === undefined) return;
+			if (!this.storage || this.value === undefined) return;
 			this.storage.setItem(this.key, this.serialize(this.value));
 		});
 	}

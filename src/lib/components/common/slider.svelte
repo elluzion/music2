@@ -27,13 +27,28 @@
 
 	const {
 		elements: { root, range, thumbs },
-		states: { value: vv }
+		states: { value: vv },
+		options
 	} = createSlider({
-		defaultValue: defaultValue,
-		min: min,
-		max: max,
-		step: step,
+		get defaultValue() {
+			return defaultValue;
+		},
+		get min() {
+			return min;
+		},
+		get max() {
+			return max;
+		},
+		get step() {
+			return step;
+		},
 		value: writable<number[]>([value])
+	});
+
+	$effect(() => {
+		options.min.set(min);
+		options.max.set(max);
+		options.step.set(step);
 	});
 
 	vv.subscribe((newValue) => {
