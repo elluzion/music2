@@ -3,6 +3,7 @@
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { dominantColor, hexToHue } from '#lib/helpers/colors.js';
 	import { formatDate } from '#lib/helpers/date.js';
+	import { SITE_URL } from '#lib/helpers/site.js';
 	import { player } from '#lib/state/player.svelte.js';
 	import { theme } from '#lib/state/theme.svelte.js';
 	import { page } from '$app/state';
@@ -82,8 +83,13 @@
 	<meta name="description" content={metadata.description} />
 	<meta property="og:title" content={metadata.title} />
 	<meta property="og:type" content="music:song" />
-	<meta property="og:url" content={page.url.pathname} />
+	<meta property="og:url" content="{SITE_URL}{page.url.pathname}" />
 	<meta property="og:image" content={metadata.image} />
+	<meta property="og:site_name" content="Elluzion" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={metadata.title} />
+	<meta name="twitter:description" content={metadata.description} />
+	<meta name="twitter:image" content={metadata.image} />
 </svelte:head>
 
 {#if song}
@@ -161,16 +167,16 @@
 					(link.color == '#ffffff' && !theme.isDark) || (link.color == '#000000' && theme.isDark)
 						? 'currentColor'
 						: link.color}
-				<Button
-					variant="surface"
+				<a
+					href={song.streamLinks[i]}
+					target="_blank"
+					rel="noreferrer"
 					style="color: {color}"
-					class="flex h-14! w-full items-center justify-center gap-2 font-medium"
-					hoverAnim
-					onclick={() => window.open(song.streamLinks[i], '_blank')}
+					class="flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-surface px-4 py-2 font-medium transition hover:brightness-110"
 				>
 					<link.icon size={20} {color} />
 					{link.name}
-				</Button>
+				</a>
 			{/each}
 		</div>
 	</div>
