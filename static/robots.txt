@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://elluzion.space/sitemap.xml
+Sitemap: https://invoid.cc/sitemap.xml

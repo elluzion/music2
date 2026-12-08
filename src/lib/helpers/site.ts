@@ -1,1 +1,1 @@
-export const SITE_URL = 'https://elluzion.space';
+export const SITE_URL = 'https://invoid.cc';
