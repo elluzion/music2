@@ -32,6 +32,16 @@
 	const outOptions = { duration: 200, amount: 5 };
 </script>
 
+<svelte:head>
+	<meta
+		name="description"
+		content="Elluzion — producer and beatmaker. Releases, streaming links and downloads in one place."
+	/>
+	<meta property="og:title" content="Elluzion" />
+	<meta property="og:description" content="Releases, streaming links and downloads in one place." />
+	<meta property="og:type" content="website" />
+</svelte:head>
+
 <!-- Header -->
 <div class=" flex w-full items-end justify-between">
 	<span class="logo mb-2" role="img" aria-label="elluzion logo"></span>
@@ -43,7 +53,13 @@
 </div>
 <div class="socials-list">
 	{#each socials as social (social.id)}
-		<a href={social.link} target="_blank" style="background-color: {social.platform.color};">
+		<a
+			href={social.link}
+			target="_blank"
+			rel="noreferrer"
+			aria-label={social.platform.name}
+			style="background-color: {social.platform.color};"
+		>
 			<social.platform.icon size={20} color={social.platform.foregroundColor === 'light' ? '#FFFFFF' : '#000000'} />
 		</a>
 	{/each}
@@ -83,7 +99,7 @@
 			<span class="song-year-title">{year}</span>
 			{#each songs as song}
 				<a class="song-item" href="/{song.permalink}">
-					<img src={song.artUrl} alt={song.title} />
+					<img src={song.artUrl} alt={song.title} loading="lazy" decoding="async" />
 					<div class="song-item-text">
 						<h5>{song.title}</h5>
 						<p>
@@ -101,7 +117,7 @@
 			<span class="song-year-title">{year}</span>
 			{#each songs as song}
 				<a class="song-item" href="/{song.permalink}">
-					<img src={song.artUrl} alt={song.title} />
+					<img src={song.artUrl} alt={song.title} loading="lazy" decoding="async" />
 					<div class="song-item-text">
 						<h5>{song.title}</h5>
 						<p>
