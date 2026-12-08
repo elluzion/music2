@@ -17,7 +17,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 **Rules**
 
 - Summary in imperative mood (`add login form`, not `added`/`adds`), 50–72 chars, no trailing period.
-- Blank line between summary and body; the body explains *why*.
+- Blank line between summary and body; the body explains _why_.
 - Breaking change: `!` after type/scope (`feat(api)!: drop v1 endpoint`) and/or a `BREAKING CHANGE:` footer.
 - One logical change per commit.
 
