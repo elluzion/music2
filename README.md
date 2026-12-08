@@ -30,8 +30,9 @@ This inserts a template entry with the next free id. Fill in `genre`,
 `artUrl`, `streamLinks` (and `tempo`/`key` when known), then drop the
 preview MP3 at the path printed by the script (`static/tracks/<permalink>.mp3`).
 The template sets `hiddenBeforeRelease: true`: the release stays hidden
-server-side until its `releaseDate`. Because the site is prerendered, redeploy
-on or after the release date to publish it. `bun run build` fails on duplicate
+server-side until its `releaseDate`, then goes live automatically — pages are
+rendered per request, so no redeploy is needed for the date to take effect
+(editing the YAML itself still deploys like any other change). `bun run build` fails on duplicate
 ids/permalinks and on previews missing from `static/tracks/`.
 
 ## Building
