@@ -20,7 +20,6 @@ export type Release = {
 	id: number;
 	title: string;
 	permalink: string;
-	description: string | null;
 	genre: string;
 	releaseDate: string;
 	label: string | null;
