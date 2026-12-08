@@ -12,8 +12,5 @@ export default defineConfig({
 			adapter: adapter(),
 			preprocess: sequence([vitePreprocess(), preprocessMeltUI({ svelteConfigPath: false })])
 		})
-	],
-	build: {
-		sourcemap: true
-	}
+	]
 });
