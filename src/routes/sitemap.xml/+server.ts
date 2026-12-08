@@ -1,8 +1,6 @@
 import { getAllSongs } from '#lib/helpers/content.server.js';
 import { SITE_URL } from '#lib/helpers/site.js';
 
-export const prerender = true;
-
 export function GET() {
 	const urls = [
 		{ path: '/', lastmod: undefined },
