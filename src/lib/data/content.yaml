@@ -16,7 +16,6 @@ releases:
   - id: 66
     title: YEAH (Elluzion Remix)
     permalink: yeah-remix
-    description: null
     genre: Trap
     releaseDate: 2026-11-29
     label: null
@@ -37,7 +36,6 @@ releases:
   - id: 65
     title: Training Season (Elluzion Remix)
     permalink: training-season-remix
-    description: null
     genre: Trap
     releaseDate: 2026-10-16
     label: null
@@ -56,7 +54,6 @@ releases:
   - id: 64
     title: Live It Up
     permalink: live-it-up
-    description: null
     genre: Future Bounce
     releaseDate: 2026-05-22
     label: The Cave
@@ -81,7 +78,6 @@ releases:
   - id: 62
     title: TELL ME HOW YOU FEEL
     permalink: tell-me-how-you-feel
-    description: null
     genre: Future Bounce
     releaseDate: 2026-02-06
     label: null
@@ -103,7 +99,6 @@ releases:
   - id: 60
     title: I NEED U
     permalink: i-need-u
-    description: null
     genre: Trap
     releaseDate: 2026-01-09
     label: invoid
@@ -124,7 +119,6 @@ releases:
   - id: 58
     title: U DON'T WANT ME
     permalink: u-dont-want-me
-    description: null
     genre: Dance & EDM
     releaseDate: 2025-05-09
     label: MNTN Records
@@ -148,7 +142,6 @@ releases:
   - id: 57
     title: STRONGER
     permalink: stronger
-    description: null
     genre: Bass House
     releaseDate: 2025-02-28
     label: null
@@ -169,7 +162,6 @@ releases:
   - id: 56
     title: SHADOW
     permalink: shadow
-    description: null
     genre: Dance & EDM
     releaseDate: 2025-02-14
     label: null
@@ -191,7 +183,6 @@ releases:
   - id: 55
     title: Count The Stars
     permalink: count-the-stars
-    description: null
     genre: Future Bounce
     releaseDate: 2025-01-31
     label: null
@@ -214,7 +205,6 @@ releases:
   - id: 54
     title: stayinit (elluzion remix)
     permalink: stayinit-remix
-    description: null
     genre: Trap
     releaseDate: 2024-12-14
     label: null
@@ -233,7 +223,6 @@ releases:
   - id: 53
     title: Wilderness
     permalink: wilderness
-    description: null
     genre: Trap
     releaseDate: 2024-08-02
     label: null
@@ -255,7 +244,6 @@ releases:
   - id: 51
     title: I Still Love You
     permalink: i-still-love-you
-    description: null
     genre: Future Bounce
     releaseDate: 2024-07-19
     label: null
@@ -286,7 +274,6 @@ releases:
   - id: 47
     title: Sing For You (Elluzion Flip)
     permalink: sing-for-you-flip
-    description: null
     genre: Future Bounce
     releaseDate: 2024-06-08
     label: null
@@ -304,7 +291,6 @@ releases:
   - id: 21
     title: Hands On You (Elluzion Remix)
     permalink: hands-on-you-remix
-    description: this track really got me when i first heard it! tons of instant inspiration lead me to making this one, and i am pretty happy with the result!
     genre: Future Bass
     releaseDate: 2024-06-07
     label: null
@@ -323,7 +309,6 @@ releases:
   - id: 16
     title: 2GETHER (VIP)
     permalink: 2gether-vip
-    description: This is one of the earlier, scrapped versions I made for this track, but i still want to share it with y'all.
     genre: Melodic Riddim
     releaseDate: 2024-04-01
     label: null
@@ -344,7 +329,6 @@ releases:
   - id: 7
     title: 2GETHER
     permalink: 2gether
-    description: Here is my (winning) entry for the cymatics contest.
     genre: Drum & Bass
     releaseDate: 2024-02-24
     label: null
@@ -374,7 +358,6 @@ releases:
   - id: 8
     title: Dreaming (Where You've Gone)
     permalink: dreaming
-    description: '"Where You''ve Gone" is a Future Bounce gem that blends dreamy synths with melancholic vocals. The lyrics paint a picture of lost love, questioning fate and yearning for reconnection.'
     genre: Future Bounce
     releaseDate: 2024-02-23
     label: MNTN Records
@@ -400,7 +383,6 @@ releases:
   - id: 14
     title: Enemy (Elluzion Remix)
     permalink: enemy-remix
-    description: I would call this my greedy remix v2, as I made this track after the first one repeatedly got removed from SoundCloud.
     genre: Future Bass
     releaseDate: 2024-02-08
     label: null
@@ -423,7 +405,6 @@ releases:
   - id: 19
     title: greedy (Elluzion Remix)
     permalink: greedy-remix
-    description: Reupload of my remix of greedy!
     genre: Future Bass
     releaseDate: 2024-01-28
     label: null
@@ -448,7 +429,6 @@ releases:
   - id: 10
     title: WHERE2GO (Elluzion Flip)
     permalink: where2go-flip
-    description: quick n dirty flip of WINK's absolute banger song
     genre: Bass House
     releaseDate: 2023-11-19
     label: null
@@ -474,7 +454,6 @@ releases:
   - id: 9
     title: My Eyes
     permalink: my-eyes
-    description: me and bayze are very proud to finally release the reworked version of an old ID of ours. hope you enjoy!
     genre: Future Bounce
     releaseDate: 2023-10-08
     label: null
@@ -495,7 +474,6 @@ releases:
   - id: 12
     title: You Wanna Be
     permalink: you-wanna-be
-    description: My long-anticipated Bass House collab with Uverlaw!
     genre: Bass House
     releaseDate: 2023-05-12
     label: Red Ocean Records
@@ -519,7 +497,6 @@ releases:
   - id: 13
     title: Ghost Town
     permalink: ghost-town
-    description: '"Ghost Town" is the highly anticipated collab between Elluzion and LeVant, creating an emotional future bounce anthem with a powerful bassline and memorable melody.'
     genre: Future Bounce
     releaseDate: 2023-05-05
     label: Futurized
@@ -544,7 +521,6 @@ releases:
   - id: 15
     title: Bring Me Down
     permalink: bring-me-down
-    description: Elluzion & Ezsto are bringing a long awaited massive future bounce banger with an insane melody 🔥🙏
     genre: Future Bounce
     releaseDate: 2023-04-07
     label: MNTN Records
@@ -569,7 +545,6 @@ releases:
   - id: 17
     title: Words (Elluzion Remix)
     permalink: words-remix
-    description: tried to imagine what this track sounded like if brooks made it
     genre: Future Bounce
     releaseDate: 2023-03-26
     label: null
@@ -591,7 +566,6 @@ releases:
   - id: 18
     title: Into The Unknown
     permalink: into-the-unknown
-    description: My track on the Futurized x MNTN ADE 2022 sampler!
     genre: Future Room
     releaseDate: 2022-10-24
     label: Futurized Records
@@ -615,7 +589,6 @@ releases:
   - id: 11
     title: High
     permalink: high
-    description: '"High" is finally OUT NOW on every platform via MNTN Records!'
     genre: Future Bounce
     releaseDate: 2022-07-01
     label: MNTN Records
