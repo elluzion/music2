@@ -20,6 +20,21 @@ All releases, streaming/download links and social profiles live in
 [`src/lib/data/content.yaml`](src/lib/data/content.yaml). Edit that file to
 update the site; no database or environment variables are required.
 
+## Adding a release
+
+```bash
+bun run new-release "Song Title" 2027-01-15
+```
+
+This inserts a template entry with the next free id. Fill in `genre`,
+`artUrl`, `streamLinks` (and `tempo`/`key` when known), then drop the
+preview MP3 at the path printed by the script (`static/tracks/<permalink>.mp3`).
+The template sets `hiddenBeforeRelease: true`: the release stays hidden
+server-side until its `releaseDate`, then goes live automatically — pages are
+rendered per request, so no redeploy is needed for the date to take effect
+(editing the YAML itself still deploys like any other change). `bun run build` fails on duplicate
+ids/permalinks and on previews missing from `static/tracks/`.
+
 ## Building
 
 To create a production version of your app:
