@@ -72,6 +72,14 @@
 	});
 </script>
 
+<svelte:head>
+	<title>Tools | Elluzion</title>
+	<meta
+		name="description"
+		content="Browser-based production tools by Elluzion — starting with a local audio analyzer."
+	/>
+</svelte:head>
+
 <div class="flex flex-col gap-3">
 	<h2>Tools</h2>
 
