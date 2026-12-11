@@ -4,9 +4,8 @@
 	import Player from '#components/player.svelte';
 	import Scrollbar from '#components/scrollbar.svelte';
 	import ThemeToggle from '#components/theme-toggle.svelte';
-	import { pageLoader } from '#lib/state/page-loader.svelte.js';
 	import { onNavigate } from '$app/navigation';
-	import { navigating, page } from '$app/state';
+	import { page } from '$app/state';
 	import Lenis from 'lenis';
 	import { onMount, type Snippet } from 'svelte';
 	import '../app.css';
@@ -60,7 +59,7 @@
 		fonts.then(() => (booted = true));
 	});
 
-	let busy = $derived(!booted || navigating.to !== null || pageLoader.isHeld);
+	let busy = $derived(!booted);
 
 	function scrollPage(top: number) {
 		if (lenis) lenis.scrollTo(top, { immediate: true });
