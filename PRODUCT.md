@@ -14,17 +14,17 @@ Secondary: fellow producers and DJs looking for edits, remixes and downloads, an
 
 ## Product Purpose
 
-A single, artist-owned home for everything Elluzion releases: a newest-first archive of originals, remixes, flips and VIPs, each with artwork, credits, measured facts and links out to every streaming service, plus in-page previews where a file exists. It also hosts small browser-local production tools — currently an audio analyzer — that make the site useful to other producers.
+A single, artist-owned home for everything Elluzion releases: a newest-first archive of originals, remixes, flips and VIPs, each with artwork, credits, measured facts and links out to every streaming service, plus in-page previews where a file exists. It also hosts small browser-local production tools — an audio analyzer and an image studio — that make the site useful to other producers.
 
-Success means a fan reaches a listen link in one tap, and a producer can get a release's facts (or a track's key, tempo and loudness) without leaving the site or uploading a file.
+Success means a fan reaches a listen link in one tap, and a producer can get a release's facts (or a track's key, tempo and loudness, or a camera RAW converted and resized) without leaving the site or uploading a file.
 
 ## Positioning
 
-An artist-owned release archive, not a page on a platform. It is not locked to one streaming service; it shows the credits and technical facts the services omit (BPM, key, label, edit names, file formats); and it pairs the catalog with free, privacy-respecting tools. A neighboring artist site could copy the look, but not the complete discography, the direct download edits, or the on-device analyzer.
+An artist-owned release archive, not a page on a platform. It is not locked to one streaming service; it shows the credits and technical facts the services omit (BPM, key, label, edit names, file formats); and it pairs the catalog with free, privacy-respecting tools. A neighboring artist site could copy the look, but not the complete discography, the direct download edits, or the on-device analyzer and image studio.
 
 ## Operating Context
 
-Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other social profiles; desktop visitors get the same centered 600px shelf. Publishing happens by editing one YAML file and redeploying a SvelteKit site — there is no CMS, login or database. Releases may carry a local MP3 preview, outbound streaming links, and Google Drive download links for edits and instrumentals. The tools page is a real second destination built around the analyzer.
+Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other social profiles; desktop visitors get the same centered 600px shelf. Publishing happens by editing one YAML file and redeploying a SvelteKit site — there is no CMS, login or database. Releases may carry a local MP3 preview, outbound streaming links, and Google Drive download links for edits and instrumentals. The tools page is a real second destination built around the analyzer and image studio.
 
 ## Capabilities and Constraints
 
@@ -34,6 +34,7 @@ Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other s
 - A persistent, expandable bottom player follows the release you started, with its artwork colour, across pages. It only takes a new release when its Play control is pressed, so browsing release pages does not interrupt what is playing. Playback fades in when it starts and fades out when it pauses or the player is dismissed. It uses Media Session metadata when the release has a local preview track; every release ships a preview MP3 under `static/tracks/`.
 - Outbound links to Spotify, Apple Music, SoundCloud, YouTube, Deezer, Tidal, Amazon Music and Pandora. Playback, purchase and downloads happen on those third-party services or Google Drive.
 - Audio analyzer reports key, tempo, EBU R128 integrated loudness, loudness range and sample peak, processed in a Web Worker; results are copyable, batches run through a queue, and the last 12 analyses are kept in session storage. Files never leave the device.
+- Image studio converts camera RAW (LibRaw in WebAssembly) and common images to JPG, PNG, WebP or AVIF, compresses by quality or target file size, and resizes by long edge or percent. Encoding runs in a Web Worker, batches export as a ZIP, and the selected image can be compared against the original. Files never leave the device.
 - An Instagram reel route redirects to the reel's media and exposes embed/preview metadata.
 - No accounts, database, CMS, payments, comments or server-side user data.
 - All content — releases, stream links, downloads, socials and the playlist URL — is edited only in `src/lib/data/content.yaml`; no environment variables are required.
@@ -60,5 +61,5 @@ Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other s
 1. **One tap to the music.** Every path ends at a listen; artwork and the primary action lead, and chrome recedes.
 2. **Facts are the flex.** Credits, BPM, key, label, edits and formats are first-class content, not metadata buried after a pitch.
 3. **Artist-owned, platform-neutral.** The catalog belongs to the artist; streaming services are exits, not the house.
-4. **Tools earn their place.** The analyzer gives producers real utility, and it respects privacy by working on-device.
+4. **Tools earn their place.** The analyzer and image studio give producers real utility, and they respect privacy by working on-device.
 5. **One person can still publish.** A single YAML file plus a redeploy remains the entire publishing workflow.
