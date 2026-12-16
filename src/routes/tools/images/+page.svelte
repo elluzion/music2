@@ -558,12 +558,13 @@
 	function friendlyError(error: unknown, job: ImageJob) {
 		const message = error instanceof Error ? error.message : String(error);
 
-		if (job.isRaw) {
-			return 'This RAW file could not be decoded. The format or compression variant may not be supported.';
-		}
-
 		if (/memory|allocation|array buffer|too large/i.test(message)) {
 			return 'This image needs more memory than the browser can give it. Try a smaller file.';
+		}
+
+		// `decodeRaw` prefixes its own failures, so only those blame the file.
+		if (job.isRaw && /raw decode failed/i.test(message)) {
+			return 'This RAW file could not be decoded. The format or compression variant may not be supported.';
 		}
 
 		if (/decode|bitmap|source|unsupported/i.test(message)) {
