@@ -61,6 +61,10 @@
 
 	let busy = $derived(!booted);
 
+	const commitUrl = /^[0-9a-f]{7,40}$/.test(__APP_COMMIT__)
+		? `https://github.com/elluzion/music2/commit/${__APP_COMMIT__}`
+		: null;
+
 	function scrollPage(top: number) {
 		if (lenis) lenis.scrollTo(top, { immediate: true });
 		else window.scrollTo({ top });
@@ -78,6 +82,19 @@
 			<ThemeToggle />
 			{#if page.url.pathname !== '/tools'}
 				<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
+			{/if}
+			{#if commitUrl}
+				<a
+					class="underline-offset-2 hover:underline"
+					href={commitUrl}
+					target="_blank"
+					rel="noreferrer"
+					title="Version {__APP_VERSION__}, commit {__APP_COMMIT__}"
+				>
+					v{__APP_VERSION__} · {__APP_COMMIT__}
+				</a>
+			{:else}
+				<span title="Version {__APP_VERSION__}">v{__APP_VERSION__} · {__APP_COMMIT__}</span>
 			{/if}
 		</p>
 	</footer>
