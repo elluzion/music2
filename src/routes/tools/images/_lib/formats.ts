@@ -1,3 +1,4 @@
+import { canEncodeWebp, isHandheld } from './capabilities.js';
 import type { FormatChoice, ImageJob, OutputFormat, SourceMeta } from './types.js';
 
 export const OUTPUT_FORMATS: Record<OutputFormat, { label: string; extension: string }> = {
@@ -7,13 +8,15 @@ export const OUTPUT_FORMATS: Record<OutputFormat, { label: string; extension: st
 	avif: { label: 'AVIF', extension: 'avif' }
 };
 
-export const FORMAT_CHOICES: { id: FormatChoice; label: string }[] = [
+const ALL_FORMATS: { id: FormatChoice; label: string }[] = [
 	...Object.entries(OUTPUT_FORMATS).map(([id, format]) => ({
 		id: id as OutputFormat,
 		label: format.label
 	})),
 	{ id: 'source', label: 'Source' }
 ];
+
+export const FORMAT_CHOICES = ALL_FORMATS.filter((choice) => choice.id !== 'webp' || canEncodeWebp());
 
 export const RAW_EXTENSIONS = [
 	'arw',
@@ -69,7 +72,7 @@ export const ACCEPTED_INPUT = [
 ].join(',');
 
 export const MAX_FILE_SIZE = 300 * 1024 * 1024;
-export const MAX_FILES = 40;
+export const MAX_FILES = isHandheld ? 12 : 40;
 
 export function extensionOf(name: string) {
 	const match = /\.([^.]+)$/.exec(name);
@@ -134,7 +137,7 @@ export function resolveOutputFormat(choice: FormatChoice, job: Pick<ImageJob, 'e
 		case 'png':
 			return 'png';
 		case 'webp':
-			return 'webp';
+			return canEncodeWebp() ? 'webp' : 'jpeg';
 		case 'avif':
 			return 'avif';
 		case 'gif':

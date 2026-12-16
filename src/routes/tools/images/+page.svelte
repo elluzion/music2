@@ -8,6 +8,7 @@
 	import QuickSettings from './_components/quick-settings.svelte';
 	import ResultCard from './_components/result-card.svelte';
 	import { ImageEncoder } from './_lib/encoder-client.js';
+	import { canEncodeWebp, isHandheld } from './_lib/capabilities.js';
 	import { buildPreviews, computeOutputSize, decodeStandard, detectAlpha } from './_lib/decode.js';
 	import {
 		MAX_FILES,
@@ -40,7 +41,7 @@
 		}
 	};
 
-	const CACHE_BUDGET = 320 * 1024 * 1024;
+	const CACHE_BUDGET = isHandheld ? 96 * 1024 * 1024 : 320 * 1024 * 1024;
 
 	const initialMode = modeFromUrl(page.url.searchParams);
 	const initialSettings = defaultsFor(initialMode);
@@ -98,13 +99,13 @@
 			resizeMode: 'none',
 			maxEdge: 2560,
 			percent: 50,
-			rawHalfSize: false,
+			rawHalfSize: isHandheld,
 			cameraWb: true,
 			matte: '#ffffff'
 		};
 
 		if (current === 'compress') {
-			return { ...base, format: 'webp', quality: 78 };
+			return { ...base, format: canEncodeWebp() ? 'webp' : 'jpeg', quality: 78 };
 		}
 
 		if (current === 'resize') {
@@ -335,7 +336,7 @@
 		const targetBytes =
 			settings.targetMode && format !== 'png' ? Math.max(1024, Math.round(settings.targetKb * 1024)) : undefined;
 
-		const copy = await copyBitmap(bitmap);
+		const copy = await copyBitmap(bitmap, size.width, size.height);
 		const result = await (encoder ??= new ImageEncoder()).encode({
 			bitmap: copy,
 			format,
@@ -349,14 +350,14 @@
 		return { ...result, format };
 	}
 
-	async function copyBitmap(bitmap: ImageBitmap) {
+	async function copyBitmap(bitmap: ImageBitmap, width: number, height: number) {
 		try {
-			return await createImageBitmap(bitmap);
+			return await createImageBitmap(bitmap, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
 		} catch {
-			const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+			const canvas = new OffscreenCanvas(width, height);
 			const context = canvas.getContext('2d');
 			if (!context) throw new Error('Canvas is unavailable.');
-			context.drawImage(bitmap, 0, 0);
+			context.drawImage(bitmap, 0, 0, width, height);
 			return canvas.transferToImageBitmap();
 		}
 	}
@@ -484,11 +485,17 @@
 	function downloadActive() {
 		const job = activeJob;
 		if (!job?.outputBlob || !job.outputFormat) return;
-		triggerDownload(job.outputBlob, outputFileName(job.name, job.outputFormat));
+		void saveFile(job.outputBlob, outputFileName(job.name, job.outputFormat));
 	}
 
 	async function downloadAll() {
 		if (readyJobs.length < 2) return;
+
+		const total = readyJobs.reduce((sum, job) => sum + (job.outputBlob?.size ?? 0), 0);
+		if (total > 120 * 1024 * 1024) {
+			notice = 'That is too much for one ZIP. Download the images one by one.';
+			return;
+		}
 
 		zipping = true;
 		try {
@@ -497,13 +504,28 @@
 				name: uniqueName(outputFileName(job.name, job.outputFormat!), used),
 				blob: job.outputBlob!
 			}));
-			const archive = await makeZip(entries);
-			triggerDownload(archive, `elluzion-images-${entries.length}.zip`);
+			await saveFile(await makeZip(entries), `elluzion-images-${entries.length}.zip`);
 		} catch {
 			notice = 'Could not build the ZIP file. Try downloading the images one by one.';
 		} finally {
 			zipping = false;
 		}
+	}
+
+	/** A phone puts a shared image into Photos; a blob download only lands in Files, if at all. */
+	async function saveFile(blob: Blob, name: string) {
+		const file = new File([blob], name, { type: blob.type });
+
+		if (isHandheld && navigator.canShare?.({ files: [file] })) {
+			try {
+				await navigator.share({ files: [file] });
+				return;
+			} catch (error) {
+				if (error instanceof DOMException && error.name === 'AbortError') return;
+			}
+		}
+
+		triggerDownload(blob, name);
 	}
 
 	function triggerDownload(blob: Blob, name: string) {
