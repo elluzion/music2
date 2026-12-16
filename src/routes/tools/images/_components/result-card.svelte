@@ -9,6 +9,7 @@
 		job?: ImageJob;
 		jobsCount: number;
 		readyCount: number;
+		doneCount: number;
 		queuedCount: number;
 		busy: boolean;
 		zipping: boolean;
@@ -18,8 +19,19 @@
 		onresume: () => void;
 	}
 
-	let { job, jobsCount, readyCount, queuedCount, busy, zipping, ondownload, ondownloadall, onstop, onresume }: Props =
-		$props();
+	let {
+		job,
+		jobsCount,
+		readyCount,
+		doneCount,
+		queuedCount,
+		busy,
+		zipping,
+		ondownload,
+		ondownloadall,
+		onstop,
+		onresume
+	}: Props = $props();
 
 	let split = $state(50);
 	let lastId = $state('');
@@ -197,10 +209,10 @@
 				<div class="h-1 grow overflow-hidden rounded-full bg-surfaceVariant">
 					<div
 						class="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
-						style="width: {jobsCount > 0 ? (readyCount / jobsCount) * 100 : 0}%"
+						style="width: {jobsCount > 0 ? (doneCount / jobsCount) * 100 : 0}%"
 					></div>
 				</div>
-				<span class="font-mono text-xs text-secondary tabular-nums">{readyCount}/{jobsCount}</span>
+				<span class="font-mono text-xs text-secondary tabular-nums">{doneCount}/{jobsCount}</span>
 			</div>
 		{/if}
 	</div>

@@ -70,6 +70,7 @@
 	const activeJob = $derived(jobs.find((job) => job.id === activeId) ?? jobs[0]);
 	const readyJobs = $derived(jobs.filter((job) => job.outputUrl && job.outputBlob && job.outputFormat));
 	const readyCount = $derived(readyJobs.length);
+	const doneCount = $derived(jobs.filter((job) => job.status === 'done').length);
 	const queuedCount = $derived(jobs.filter((job) => job.status === 'queued').length);
 
 	$effect(() => {
@@ -639,6 +640,7 @@
 			job={activeJob}
 			jobsCount={jobs.length}
 			{readyCount}
+			{doneCount}
 			{queuedCount}
 			busy={processing}
 			{zipping}
