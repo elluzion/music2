@@ -49,7 +49,14 @@ async function encode(request: EncodeRequest) {
 	}
 
 	const blob = await encodeAt(canvas, context, format, quality);
-	return { blob, width, height, quality };
+	return {
+		blob,
+		width,
+		height,
+		quality,
+		// PNG cannot trade quality for size, so a target is only reported when missed.
+		targetMissed: targetBytes && !lossy ? blob.size > targetBytes : undefined
+	};
 }
 
 async function encodeToTarget(

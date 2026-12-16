@@ -346,8 +346,7 @@
 			settings.maxEdge,
 			settings.percent
 		);
-		const targetBytes =
-			settings.targetMode && format !== 'png' ? Math.max(1024, Math.round(settings.targetKb * 1024)) : undefined;
+		const targetBytes = settings.targetMode ? Math.max(1024, Math.round(settings.targetKb * 1024)) : undefined;
 
 		const copy = await copyBitmap(bitmap, size.width, size.height);
 		const result = await (encoder ??= new ImageEncoder()).encode({

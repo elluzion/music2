@@ -139,7 +139,11 @@
 			</div>
 		</div>
 
-		{#if settings.targetMode}
+		{#if settings.targetMode && isPng}
+			<span class="text-xs leading-relaxed text-secondary">
+				PNG is lossless, so a target size cannot apply. Pick JPG, WebP or AVIF.
+			</span>
+		{:else if settings.targetMode}
 			<div class="flex flex-wrap items-center gap-1.5">
 				<label class="relative flex items-center">
 					<input
