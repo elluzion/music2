@@ -9,14 +9,17 @@
 		job?: ImageJob;
 		jobsCount: number;
 		readyCount: number;
+		queuedCount: number;
 		busy: boolean;
 		zipping: boolean;
 		ondownload: () => void;
 		ondownloadall: () => void;
 		onstop: () => void;
+		onresume: () => void;
 	}
 
-	let { job, jobsCount, readyCount, busy, zipping, ondownload, ondownloadall, onstop }: Props = $props();
+	let { job, jobsCount, readyCount, queuedCount, busy, zipping, ondownload, ondownloadall, onstop, onresume }: Props =
+		$props();
 
 	let split = $state(50);
 	let lastId = $state('');
@@ -177,6 +180,14 @@
 					onclick={onstop}
 				>
 					Stop
+				</button>
+			{:else if queuedCount > 0}
+				<button
+					type="button"
+					class="ml-auto cursor-pointer px-1 font-mono text-xs font-bold text-secondary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+					onclick={onresume}
+				>
+					Resume
 				</button>
 			{/if}
 		</div>

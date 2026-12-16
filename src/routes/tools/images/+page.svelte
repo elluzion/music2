@@ -70,6 +70,7 @@
 	const activeJob = $derived(jobs.find((job) => job.id === activeId) ?? jobs[0]);
 	const readyJobs = $derived(jobs.filter((job) => job.outputUrl && job.outputBlob && job.outputFormat));
 	const readyCount = $derived(readyJobs.length);
+	const queuedCount = $derived(jobs.filter((job) => job.status === 'queued').length);
 
 	$effect(() => {
 		const key = JSON.stringify(settings);
@@ -401,6 +402,12 @@
 		}
 	}
 
+	/** Picks up the jobs Stop left queued; nothing else re-enqueues them. */
+	function resumeQueue() {
+		const ids = jobs.filter((job) => job.status === 'queued').map((job) => job.id);
+		if (ids.length > 0) enqueue(activeFirst(ids));
+	}
+
 	function rememberDecoded(id: string, bitmap: ImageBitmap) {
 		const existing = decoded.get(id);
 		if (existing) {
@@ -621,11 +628,13 @@
 			job={activeJob}
 			jobsCount={jobs.length}
 			{readyCount}
+			{queuedCount}
 			busy={processing}
 			{zipping}
 			ondownload={downloadActive}
 			ondownloadall={downloadAll}
 			onstop={stopProcessing}
+			onresume={resumeQueue}
 		/>
 
 		<QuickSettings bind:settings {mode} {hasRaw} onreset={resetSettings} />
