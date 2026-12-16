@@ -42,6 +42,8 @@
 	};
 
 	const CACHE_BUDGET = isHandheld ? 96 * 1024 * 1024 : 320 * 1024 * 1024;
+	/** A ZIP holds every entry plus the archive in memory, so phones get less. */
+	const ZIP_BUDGET = isHandheld ? 48 * 1024 * 1024 : 120 * 1024 * 1024;
 
 	const initialMode = modeFromUrl(page.url.searchParams);
 	const initialSettings = defaultsFor(initialMode);
@@ -510,8 +512,8 @@
 		if (readyJobs.length < 2) return;
 
 		const total = readyJobs.reduce((sum, job) => sum + (job.outputBlob?.size ?? 0), 0);
-		if (total > 120 * 1024 * 1024) {
-			notice = 'That is too much for one ZIP. Download the images one by one.';
+		if (total > ZIP_BUDGET) {
+			notice = `That is too much for one ZIP (${formatBytes(ZIP_BUDGET)}). Download the images one by one.`;
 			return;
 		}
 
