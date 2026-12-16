@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { IconAlertCircle, IconX } from '@tabler/icons-svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onDestroy, untrack } from 'svelte';
 	import DropZone from './_components/drop-zone.svelte';
@@ -130,7 +131,7 @@
 			const url = new URL(window.location.href);
 			if (next === 'convert') url.searchParams.delete('mode');
 			else url.searchParams.set('mode', next);
-			history.replaceState(history.state, '', url);
+			void goto(url, { replace: true, shallow: true });
 		}
 	}
 
