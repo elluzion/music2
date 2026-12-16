@@ -262,9 +262,20 @@
 					continue;
 				}
 
+				const previous = getJob(id);
+				if (previous?.outputUrl) URL.revokeObjectURL(previous.outputUrl);
+
 				updateJob(id, {
 					status: 'error',
-					error: friendlyError(error, job)
+					error: friendlyError(error, job),
+					outputBlob: undefined,
+					outputUrl: undefined,
+					outputFormat: undefined,
+					outputSize: undefined,
+					outputWidth: undefined,
+					outputHeight: undefined,
+					usedQuality: undefined,
+					targetMissed: undefined
 				});
 			}
 		}
