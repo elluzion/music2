@@ -10,6 +10,8 @@
 		defaultValue?: number[];
 		/** `onPrimary` is for sliders that sit on a coloured surface. */
 		tone?: 'default' | 'onPrimary';
+		/** Fills the parent instead of the default 200px track. */
+		wide?: boolean;
 		[key: string]: any;
 		onchange?: (num: number) => void;
 	}
@@ -21,6 +23,7 @@
 		step = 1,
 		defaultValue = [30],
 		tone = 'default',
+		wide = false,
 		onchange = undefined,
 		...rest
 	}: Props = $props();
@@ -61,7 +64,7 @@
 	});
 </script>
 
-<span use:melt={$root} {...rest} class="relative flex h-5 w-50 items-center {rest.class}">
+<span use:melt={$root} {...rest} class="relative flex h-5 {wide ? 'w-full min-w-0' : 'w-50'} items-center {rest.class}">
 	<span class="slider-track h-1 w-full rounded-full bg-secondary/25" class:on-primary={tone === 'onPrimary'}>
 		<span
 			use:melt={$range}

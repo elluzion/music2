@@ -60,6 +60,24 @@
 			description: 'Get key, tempo and loudness from an audio file',
 			href: '/tools/analyzer',
 			tags: ['Audio', 'Analysis']
+		},
+		{
+			title: 'Image converter',
+			description: 'Convert photos and camera RAW to JPG, PNG, WebP or AVIF',
+			href: '/tools/images?mode=convert',
+			tags: ['Image', 'RAW', 'Convert']
+		},
+		{
+			title: 'Image compressor',
+			description: 'Shrink photos to a quality level or a target file size',
+			href: '/tools/images?mode=compress',
+			tags: ['Image', 'Compress']
+		},
+		{
+			title: 'Image resizer',
+			description: 'Scale photos down to the dimensions you need',
+			href: '/tools/images?mode=resize',
+			tags: ['Image', 'Resize']
 		}
 	];
 
@@ -76,7 +94,7 @@
 	<title>Tools | Elluzion</title>
 	<meta
 		name="description"
-		content="Browser-based production tools by Elluzion — starting with a local audio analyzer."
+		content="Browser-based production tools by Elluzion — a local audio analyzer and an image studio for converting, compressing and resizing photos."
 	/>
 </svelte:head>
 
