@@ -1,4 +1,5 @@
 import LibRaw, { type Metadata } from 'libraw-wasm-nothread';
+import { readSonyLensCorrection, renderCorrectedBitmap, type CropRect, type SonyLensCorrection } from './sony-lens.js';
 import type { SourceMeta } from './types.js';
 
 export type RawOptions = {
@@ -17,13 +18,16 @@ const BAND_PIXELS = 4 * 1024 * 1024;
 /**
  * Decodes a camera RAW file with LibRaw in its own worker. The package is the
  * single-threaded build, so the tool does not need cross-origin isolation and
- * the rest of the site keeps its normal headers.
+ * the rest of the site keeps its normal headers. Sony ARW files with active
+ * embedded lens corrections are cropped and resampled to match camera framing.
  */
 export async function decodeRaw(file: File, options: RawOptions): Promise<RawDecodeResult> {
 	const raw = new LibRaw();
 
 	try {
 		const buffer = await file.arrayBuffer();
+		// Read the Sony lens tables before LibRaw takes ownership of the buffer.
+		const lens = readSonyLensCorrection(buffer);
 
 		await raw.open(new Uint8Array(buffer), {
 			halfSize: options.halfSize,
@@ -35,18 +39,20 @@ export async function decodeRaw(file: File, options: RawOptions): Promise<RawDec
 			noAutoBright: false
 		});
 
-		const metadata = await raw.metadata();
+		const metadata = await raw.metadata(true);
 		const image = await raw.imageData();
 
 		if (!image || !image.width || !image.height) {
 			throw new Error('LibRaw returned no image data.');
 		}
 
-		const bitmap = await toBitmap(image);
+		const bitmap = lens
+			? await renderCorrectedBitmap(image, lens, resolveCrop(metadata, image, lens), BAND_PIXELS)
+			: await toBitmap(image);
 
 		return {
 			bitmap,
-			meta: toSourceMeta(metadata, image.width, image.height)
+			meta: toSourceMeta(metadata, bitmap.width, bitmap.height)
 		};
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
@@ -54,6 +60,51 @@ export async function decodeRaw(file: File, options: RawOptions): Promise<RawDec
 	} finally {
 		raw.dispose();
 	}
+}
+
+function resolveCrop(
+	metadata: Metadata | undefined,
+	image: { width: number; height: number },
+	correction: SonyLensCorrection
+): CropRect {
+	const fallback: CropRect = { left: 0, top: 0, width: image.width, height: image.height };
+	if (!metadata) return fallback;
+
+	const fullWidth = metadata.width > 0 ? metadata.width : image.width;
+	const fullHeight = metadata.height > 0 ? metadata.height : image.height;
+	const scaleX = image.width / fullWidth;
+	const scaleY = image.height / fullHeight;
+
+	let rect: CropRect | null = null;
+	const inset = metadata.raw_inset_crops?.find((entry) => entry.cwidth > 0 && entry.cheight > 0);
+
+	if (inset) {
+		const left = inset.cleft === 0xffff ? Math.round((fullWidth - inset.cwidth) / 2) : inset.cleft;
+		const top = inset.ctop === 0xffff ? Math.round((fullHeight - inset.cheight) / 2) : inset.ctop;
+		rect = { left, top, width: inset.cwidth, height: inset.cheight };
+	} else if (correction.crop) {
+		rect = correction.crop;
+	}
+
+	if (!rect) return fallback;
+	if (
+		rect.left < 0 ||
+		rect.top < 0 ||
+		rect.width <= 0 ||
+		rect.height <= 0 ||
+		rect.left + rect.width > fullWidth ||
+		rect.top + rect.height > fullHeight
+	) {
+		return fallback;
+	}
+
+	const left = Math.round(rect.left * scaleX);
+	const top = Math.round(rect.top * scaleY);
+	const width = Math.min(image.width - left, Math.round(rect.width * scaleX));
+	const height = Math.min(image.height - top, Math.round(rect.height * scaleY));
+	if (left < 0 || top < 0 || width <= 0 || height <= 0) return fallback;
+
+	return { left, top, width, height };
 }
 
 /**
