@@ -9,17 +9,15 @@
 	import QuickSettings from './_components/quick-settings.svelte';
 	import ResultCard from './_components/result-card.svelte';
 	import { ImageEncoder } from './_lib/encoder-client.js';
-	import { canEncodeWebp, isHandheld } from './_lib/capabilities.js';
+	import { isHandheld } from './_lib/capabilities.js';
 	import { FallbackDecoder } from './_lib/fallback-decoder.js';
 	import { buildPreviews, computeOutputSize, decodeStandard, detectAlpha } from './_lib/decode.js';
 	import {
 		MAX_FILES,
-		MAX_FILE_SIZE,
 		createJobId,
 		extensionOf,
 		formatBytes,
 		isRawFile,
-		isSupportedInput,
 		outputFileName,
 		resolveOutputFormat,
 		sourceFormatLabel
@@ -27,21 +25,11 @@
 	import { decodeRaw } from './_lib/raw.js';
 	import type { ImageJob, Mode, Settings, SourceMeta } from './_lib/types.js';
 	import { makeZip, uniqueName } from './_lib/zip.js';
-
-	const MODE_COPY: Record<Mode, { title: string; description: string }> = {
-		convert: {
-			title: 'Image converter',
-			description: 'Photos and camera RAW into JPG, PNG, WebP or AVIF — on your device.'
-		},
-		compress: {
-			title: 'Image compressor',
-			description: 'Shrink photos by quality or to a target file size — on your device.'
-		},
-		resize: {
-			title: 'Image resizer',
-			description: 'Scale photos down to the size you need — on your device.'
-		}
-	};
+	import { MODE_COPY, defaultsFor, modeFromUrl } from './_lib/modes.js';
+	import { filterAcceptedFiles } from './_lib/intake.js';
+	import { saveFile } from './_lib/download.js';
+	import { friendlyError } from './_lib/errors.js';
+	import { BitmapCache } from './_lib/bitmap-cache.js';
 
 	const CACHE_BUDGET = isHandheld ? 96 * 1024 * 1024 : 320 * 1024 * 1024;
 	const OUTPUT_BUDGET = isHandheld ? 64 * 1024 * 1024 : 256 * 1024 * 1024;
@@ -68,8 +56,7 @@
 	let previousSettings = JSON.stringify(initialSettings);
 	let previousRaw = `${initialSettings.rawHalfSize}:${initialSettings.cameraWb}`;
 
-	const decoded = new Map<string, { bitmap: ImageBitmap; bytes: number }>();
-	let cachedBytes = 0;
+	const decodedCache = new BitmapCache(CACHE_BUDGET);
 	const waiters = new Map<string, Array<(blob: Blob | undefined) => void>>();
 
 	const modeCopy = $derived(MODE_COPY[mode]);
@@ -101,36 +88,6 @@
 		if (job && job.status === 'done' && !job.outputUrl && job.outputFormat) void ensureOutput(job.id);
 	});
 
-	function modeFromUrl(searchParams: { get: (key: string) => string | null }): Mode {
-		const value = searchParams.get('mode');
-		return value === 'compress' || value === 'resize' ? value : 'convert';
-	}
-
-	function defaultsFor(current: Mode): Settings {
-		const base: Settings = {
-			format: 'jpeg',
-			quality: 85,
-			targetMode: false,
-			targetKb: 500,
-			resizeMode: 'none',
-			maxEdge: 2560,
-			percent: 50,
-			rawHalfSize: isHandheld,
-			cameraWb: true,
-			matte: '#ffffff'
-		};
-
-		if (current === 'compress') {
-			return { ...base, format: canEncodeWebp() ? 'webp' : 'jpeg', quality: 78 };
-		}
-
-		if (current === 'resize') {
-			return { ...base, format: 'source', resizeMode: 'longest', maxEdge: 1920 };
-		}
-
-		return base;
-	}
-
 	function selectMode(next: Mode) {
 		if (next === mode) return;
 
@@ -153,28 +110,10 @@
 	function addFiles(fileList: FileList | null | undefined) {
 		if (!fileList) return;
 
-		const rejected: string[] = [];
-		const accepted: File[] = [];
-		const room = Math.max(0, MAX_FILES - jobs.length);
-
-		for (const file of Array.from(fileList)) {
-			if (!isSupportedInput(file)) {
-				rejected.push(`"${file.name}" is not an image or RAW file.`);
-				continue;
-			}
-
-			if (file.size > MAX_FILE_SIZE) {
-				rejected.push(`"${file.name}" is larger than ${formatBytes(MAX_FILE_SIZE)}.`);
-				continue;
-			}
-
-			if (accepted.length >= room) {
-				rejected.push(`Only ${MAX_FILES} files can be handled at once.`);
-				break;
-			}
-
-			accepted.push(file);
-		}
+		const { accepted, rejected } = filterAcceptedFiles(
+			fileList,
+			Math.max(0, MAX_FILES - jobs.length)
+		);
 
 		notice = rejected.join(' ');
 
@@ -266,7 +205,7 @@
 			try {
 				const source = await getSource(job);
 				if (!getJob(id)) {
-					forgetDecoded(id);
+					decodedCache.forget(id);
 					if (source.beforeUrl) URL.revokeObjectURL(source.beforeUrl);
 					if (source.thumbUrl) URL.revokeObjectURL(source.thumbUrl);
 					continue;
@@ -342,7 +281,7 @@
 	}
 
 	async function getSource(job: ImageJob) {
-		const remembered = recallDecoded(job.id);
+		const remembered = decodedCache.recall(job.id);
 		if (remembered) {
 			if (job.hasAlpha === undefined) {
 				const hasAlpha = await detectAlpha(remembered.bitmap);
@@ -371,7 +310,7 @@
 			meta = { width: bitmap.width, height: bitmap.height };
 		}
 
-		rememberDecoded(job.id, bitmap);
+		decodedCache.remember(job.id, bitmap);
 		const hasAlpha = await detectAlpha(bitmap);
 		updateJob(job.id, { width: bitmap.width, height: bitmap.height, meta, hasAlpha });
 
@@ -476,47 +415,11 @@
 		if (ids.length > 0) enqueue(activeFirst(ids));
 	}
 
-	function rememberDecoded(id: string, bitmap: ImageBitmap) {
-		const existing = decoded.get(id);
-		if (existing) {
-			existing.bitmap.close();
-			cachedBytes -= existing.bytes;
-			decoded.delete(id);
-		}
-
-		const bytes = bitmap.width * bitmap.height * 4;
-		decoded.set(id, { bitmap, bytes });
-		cachedBytes += bytes;
-
-		while (cachedBytes > CACHE_BUDGET && decoded.size > 1) {
-			const oldest = decoded.keys().next().value;
-			if (!oldest || oldest === id) break;
-			forgetDecoded(oldest);
-		}
-	}
-
-	function recallDecoded(id: string) {
-		const entry = decoded.get(id);
-		if (!entry) return undefined;
-
-		decoded.delete(id);
-		decoded.set(id, entry);
-		return entry;
-	}
-
-	function forgetDecoded(id: string) {
-		const entry = decoded.get(id);
-		if (!entry) return;
-		entry.bitmap.close();
-		cachedBytes -= entry.bytes;
-		decoded.delete(id);
-	}
-
 	function invalidateRawSources() {
 		untrack(() => {
 			for (const job of jobs) {
 				if (!job.isRaw) continue;
-				forgetDecoded(job.id);
+				decodedCache.forget(job.id);
 				if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
 				if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
 				updateJob(job.id, { beforeUrl: undefined, thumbUrl: undefined });
@@ -530,7 +433,7 @@
 
 		resolveWaiters(id);
 		queue = queue.filter((entry) => entry !== id);
-		forgetDecoded(id);
+		decodedCache.forget(id);
 		if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
 		if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
 		if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
@@ -548,7 +451,7 @@
 		clearTimeout(reprocessTimer);
 
 		for (const job of jobs) {
-			forgetDecoded(job.id);
+			decodedCache.forget(job.id);
 			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
 			if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
 			if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
@@ -595,58 +498,6 @@
 		}
 	}
 
-	/** A phone puts a shared image into Photos; a blob download only lands in Files, if at all. */
-	async function saveFile(blob: Blob, name: string) {
-		const file = new File([blob], name, { type: blob.type });
-
-		if (isHandheld && navigator.canShare?.({ files: [file] })) {
-			try {
-				await navigator.share({ files: [file] });
-				return;
-			} catch (error) {
-				if (error instanceof DOMException && error.name === 'AbortError') return;
-			}
-		}
-
-		triggerDownload(blob, name);
-	}
-
-	function triggerDownload(blob: Blob, name: string) {
-		const url = URL.createObjectURL(blob);
-		const anchor = document.createElement('a');
-		anchor.href = url;
-		anchor.download = name;
-		anchor.click();
-		setTimeout(() => URL.revokeObjectURL(url), 1500);
-	}
-
-	function friendlyError(error: unknown, job: ImageJob) {
-		const message = error instanceof Error ? error.message : String(error);
-
-		if (/memory|allocation|array buffer|too large/i.test(message)) {
-			return 'This image needs more memory than the browser can give it. Try a smaller file.';
-		}
-
-		// `decodeRaw` prefixes its own failures, so only those blame the file.
-		if (job.isRaw && /raw decode failed/i.test(message)) {
-			return 'This RAW file could not be decoded. The format or compression variant may not be supported.';
-		}
-
-		if (/heic decode failed/i.test(message)) {
-			return 'This HEIC file could not be decoded. The compression variant may not be supported.';
-		}
-
-		if (/tiff decode failed/i.test(message)) {
-			return 'This TIFF file could not be decoded. Its compression or bit depth may not be supported.';
-		}
-
-		if (/decode|bitmap|source|unsupported/i.test(message)) {
-			return 'This file could not be decoded. Try JPG, PNG, WebP, AVIF, HEIC, TIFF or a supported RAW.';
-		}
-
-		return message || 'Something went wrong while converting this image.';
-	}
-
 	onDestroy(() => {
 		generation += 1;
 		queue = [];
@@ -654,7 +505,7 @@
 		encoder?.dispose();
 		fallbackDecoder?.dispose();
 		for (const job of jobs) {
-			forgetDecoded(job.id);
+			decodedCache.forget(job.id);
 			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
 			if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
 			if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
