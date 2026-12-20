@@ -10,6 +10,7 @@
 	import ResultCard from './_components/result-card.svelte';
 	import { ImageEncoder } from './_lib/encoder-client.js';
 	import { canEncodeWebp, isHandheld } from './_lib/capabilities.js';
+	import { FallbackDecoder } from './_lib/fallback-decoder.js';
 	import { buildPreviews, computeOutputSize, decodeStandard, detectAlpha } from './_lib/decode.js';
 	import {
 		MAX_FILES,
@@ -58,6 +59,7 @@
 	let zipping = $state(false);
 
 	let encoder: ImageEncoder | undefined;
+	let fallbackDecoder: FallbackDecoder | undefined;
 	let queue: string[] = [];
 	let draining = false;
 	let generation = 0;
@@ -314,7 +316,7 @@
 			bitmap = raw.bitmap;
 			meta = raw.meta;
 		} else {
-			bitmap = await decodeStandard(job.file);
+			bitmap = await decodeStandard(job.file, (fallbackDecoder ??= new FallbackDecoder()));
 			meta = { width: bitmap.width, height: bitmap.height };
 		}
 
@@ -570,8 +572,16 @@
 			return 'This RAW file could not be decoded. The format or compression variant may not be supported.';
 		}
 
+		if (/heic decode failed/i.test(message)) {
+			return 'This HEIC file could not be decoded. The compression variant may not be supported.';
+		}
+
+		if (/tiff decode failed/i.test(message)) {
+			return 'This TIFF file could not be decoded. Its compression or bit depth may not be supported.';
+		}
+
 		if (/decode|bitmap|source|unsupported/i.test(message)) {
-			return 'This file could not be decoded. Try JPG, PNG, WebP, AVIF or a supported RAW.';
+			return 'This file could not be decoded. Try JPG, PNG, WebP, AVIF, HEIC, TIFF or a supported RAW.';
 		}
 
 		return message || 'Something went wrong while converting this image.';
@@ -582,6 +592,7 @@
 		queue = [];
 		clearTimeout(reprocessTimer);
 		encoder?.dispose();
+		fallbackDecoder?.dispose();
 		for (const job of jobs) {
 			forgetDecoded(job.id);
 			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);

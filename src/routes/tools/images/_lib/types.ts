@@ -85,3 +85,24 @@ export type EncodeResponse =
 			id: number;
 			error: string;
 	  };
+
+/** Formats the browser cannot reliably decode on its own. */
+export type FallbackDecodeFormat = 'heif' | 'tiff';
+
+export type FallbackDecodeRequest = {
+	id: number;
+	format: FallbackDecodeFormat;
+	buffer: ArrayBuffer;
+};
+
+export type FallbackDecodeResponse =
+	| {
+			id: number;
+			bitmap: ImageBitmap;
+			width: number;
+			height: number;
+	  }
+	| {
+			id: number;
+			error: string;
+	  };

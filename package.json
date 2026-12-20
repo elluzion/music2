@@ -43,7 +43,10 @@
 		"essentia.js": "0.1.3",
 		"fflate": "^0.8.4",
 		"lenis": "^1.3.27",
+		"libheif-js": "^1.23.7",
 		"libraw-wasm-nothread": "^1.6.0-nothread.1",
+		"pako": "^1.0.11",
+		"utif": "^3.1.0",
 		"yaml": "^1.10.2"
 	},
 	"resolutions": {

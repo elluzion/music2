@@ -57,9 +57,9 @@
 			{/if}
 			<span>{dragging ? 'Drop to add' : 'Drop images or click to browse'}</span>
 		</span>
-		<span class="font-mono text-xs text-secondary">JPG · PNG · WebP · AVIF · RAW · HEIC*</span>
+		<span class="font-mono text-xs text-secondary">JPG · PNG · WebP · AVIF · HEIC · TIFF · RAW</span>
 		<span class="text-xs leading-relaxed text-secondary/80">
-			* when the browser can decode it · files stay on this device
+			HEIC and TIFF use a built-in decoder · files stay on this device
 		</span>
 	</button>
 

@@ -1,3 +1,4 @@
+import { detectFallbackFormat, type FallbackDecoder } from './fallback-decoder.js';
 import type { ResizeMode } from './types.js';
 
 export type PreviewSet = {
@@ -8,17 +9,30 @@ export type PreviewSet = {
 /**
  * Decodes a normal image with the browser. The fallback through an `<img>`
  * covers SVG and a few browser quirks where `createImageBitmap(file)` refuses
- * a file it can still render.
+ * a file it can still render. HEIC/HEIF and TIFF use the lazy worker decoder
+ * when the browser itself cannot read them.
  */
-export async function decodeStandard(file: File): Promise<ImageBitmap> {
+export async function decodeStandard(file: File, fallback?: FallbackDecoder): Promise<ImageBitmap> {
+	let nativeError: unknown;
+
 	try {
 		return await createImageBitmap(file, {
 			imageOrientation: 'from-image',
 			premultiplyAlpha: 'default',
 			colorSpaceConversion: 'default'
 		});
-	} catch {
-		return decodeThroughElement(file);
+	} catch (error) {
+		nativeError = error;
+	}
+
+	try {
+		return await decodeThroughElement(file);
+	} catch (elementError) {
+		const format = await detectFallbackFormat(file);
+		if (!format || !fallback) throw nativeError ?? elementError;
+
+		const { bitmap } = await fallback.decode(await file.arrayBuffer(), format);
+		return bitmap;
 	}
 }
 
