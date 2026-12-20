@@ -72,7 +72,7 @@ export const ACCEPTED_INPUT = [
 ].join(',');
 
 export const MAX_FILE_SIZE = 300 * 1024 * 1024;
-export const MAX_FILES = isHandheld ? 12 : 40;
+export const MAX_FILES = isHandheld ? 25 : 100;
 
 export function extensionOf(name: string) {
 	const match = /\.([^.]+)$/.exec(name);
