@@ -42,7 +42,7 @@ Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other s
 
 ## Brand Commitments
 
-- Name: **Elluzion**; the footer copyright uses lowercase `elluzion`.
+- Name: **Elluzion**.
 - The serif wordmark `elluzion-textlogo.svg` is the artist's mark, used as a mask filled with the current text color.
 - "1 mil + streams" is a confirmed real claim and may be used as proof.
 - The Spotify, Apple Music, SoundCloud, YouTube and Instagram profiles linked in `content.yaml` are the artist's real accounts.

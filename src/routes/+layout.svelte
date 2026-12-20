@@ -78,7 +78,6 @@
 	{@render children()}
 	<footer class="site-footer">
 		<p class="footer-text">
-			<span>© {new Date().getFullYear()} &lt;elluzion/&gt;</span>
 			<ThemeToggle />
 			{#if page.url.pathname !== '/tools'}
 				<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
