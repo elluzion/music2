@@ -2,37 +2,21 @@
 	import { IconAlertCircle, IconX } from '@tabler/icons-svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import DropZone from './_components/drop-zone.svelte';
 	import FileStrip from './_components/file-strip.svelte';
 	import ModeTabs from './_components/mode-tabs.svelte';
 	import QuickSettings from './_components/quick-settings.svelte';
 	import ResultCard from './_components/result-card.svelte';
-	import { ImageEncoder } from './_lib/encoder-client.js';
 	import { isHandheld } from './_lib/capabilities.js';
-	import { FallbackDecoder } from './_lib/fallback-decoder.js';
-	import { buildPreviews, computeOutputSize, decodeStandard, detectAlpha } from './_lib/decode.js';
-	import {
-		MAX_FILES,
-		createJobId,
-		extensionOf,
-		formatBytes,
-		isRawFile,
-		outputFileName,
-		resolveOutputFormat,
-		sourceFormatLabel
-	} from './_lib/formats.js';
-	import { decodeRaw } from './_lib/raw.js';
-	import type { ImageJob, Mode, Settings, SourceMeta } from './_lib/types.js';
-	import { makeZip, uniqueName } from './_lib/zip.js';
-	import { MODE_COPY, defaultsFor, modeFromUrl } from './_lib/modes.js';
+	import { MAX_FILES, formatBytes, outputFileName } from './_lib/formats.js';
 	import { filterAcceptedFiles } from './_lib/intake.js';
+	import { MODE_COPY, defaultsFor, modeFromUrl } from './_lib/modes.js';
 	import { saveFile } from './_lib/download.js';
-	import { friendlyError } from './_lib/errors.js';
-	import { BitmapCache } from './_lib/bitmap-cache.js';
+	import { ImageProcessor } from './_lib/processor.svelte.js';
+	import type { Mode, Settings } from './_lib/types.js';
+	import { makeZip, uniqueName } from './_lib/zip.js';
 
-	const CACHE_BUDGET = isHandheld ? 96 * 1024 * 1024 : 320 * 1024 * 1024;
-	const OUTPUT_BUDGET = isHandheld ? 64 * 1024 * 1024 : 256 * 1024 * 1024;
 	/** A ZIP holds every entry plus the archive in memory, so phones get less. */
 	const ZIP_BUDGET = isHandheld ? 48 * 1024 * 1024 : 120 * 1024 * 1024;
 
@@ -41,33 +25,14 @@
 
 	let mode = $state<Mode>(initialMode);
 	let settings = $state<Settings>({ ...initialSettings });
-	let jobs = $state<ImageJob[]>([]);
-	let activeId = $state<string>();
 	let notice = $state('');
-	let processing = $state(false);
 	let zipping = $state(false);
-
-	let encoder: ImageEncoder | undefined;
-	let fallbackDecoder: FallbackDecoder | undefined;
-	let queue: string[] = [];
-	let draining = false;
-	let generation = 0;
-	let reprocessTimer: ReturnType<typeof setTimeout> | undefined;
 	let previousSettings = JSON.stringify(initialSettings);
 	let previousRaw = `${initialSettings.rawHalfSize}:${initialSettings.cameraWb}`;
 
-	const decodedCache = new BitmapCache(CACHE_BUDGET);
-	const waiters = new Map<string, Array<(blob: Blob | undefined) => void>>();
+	const processor = new ImageProcessor({ settings: () => settings });
 
 	const modeCopy = $derived(MODE_COPY[mode]);
-	const hasRaw = $derived(jobs.some((job) => job.isRaw));
-	const activeJob = $derived(jobs.find((job) => job.id === activeId) ?? jobs[0]);
-	const readyJobs = $derived(
-		jobs.filter((job) => job.outputFormat && (job.status === 'done' || job.status === 'stale'))
-	);
-	const readyCount = $derived(readyJobs.length);
-	const doneCount = $derived(jobs.filter((job) => job.status === 'done').length);
-	const queuedCount = $derived(jobs.filter((job) => job.status === 'queued').length);
 
 	$effect(() => {
 		const key = JSON.stringify(settings);
@@ -77,15 +42,15 @@
 		const rawKey = `${settings.rawHalfSize}:${settings.cameraWb}`;
 		if (rawKey !== previousRaw) {
 			previousRaw = rawKey;
-			invalidateRawSources();
+			processor.invalidateRawSources();
 		}
 
-		scheduleReprocess();
+		processor.scheduleReprocess();
 	});
 
 	$effect(() => {
-		const job = jobs.find((entry) => entry.id === activeId);
-		if (job && job.status === 'done' && !job.outputUrl && job.outputFormat) void ensureOutput(job.id);
+		const job = processor.jobs.find((entry) => entry.id === processor.activeId);
+		if (job && job.status === 'done' && !job.outputUrl && job.outputFormat) void processor.ensureOutput(job.id);
 	});
 
 	function selectMode(next: Mode) {
@@ -112,370 +77,35 @@
 
 		const { accepted, rejected } = filterAcceptedFiles(
 			fileList,
-			Math.max(0, MAX_FILES - jobs.length)
+			Math.max(0, MAX_FILES - processor.jobs.length)
 		);
 
 		notice = rejected.join(' ');
 
 		if (accepted.length === 0) return;
 
-		const added: ImageJob[] = accepted.map((file) => ({
-			id: createJobId(),
-			file,
-			name: file.name,
-			size: file.size,
-			extension: extensionOf(file.name),
-			sourceFormat: sourceFormatLabel(file),
-			isRaw: isRawFile(file),
-			status: 'queued'
-		}));
-
-		jobs = [...jobs, ...added];
-		if (!activeId) activeId = added[0].id;
-		enqueue(added.map((job) => job.id));
-	}
-
-	function getJob(id: string) {
-		return jobs.find((job) => job.id === id);
-	}
-
-	function updateJob(id: string, patch: Partial<ImageJob>) {
-		jobs = jobs.map((job) => (job.id === id ? { ...job, ...patch } : job));
-	}
-
-	function enqueue(ids: string[], front = false) {
-		const fresh = ids.filter((id) => !queue.includes(id));
-		queue = front ? [...fresh, ...queue] : [...queue, ...fresh];
-		processing = true;
-		void drain();
-	}
-
-	function resolveWaiters(id: string, blob?: Blob) {
-		const pending = waiters.get(id);
-		if (!pending) return;
-		waiters.delete(id);
-		for (const resolve of pending) resolve(blob);
-	}
-
-	function resolveAllWaiters() {
-		for (const id of [...waiters.keys()]) resolveWaiters(id);
-	}
-
-	function evictOutputs() {
-		let bytes = jobs.reduce((sum, job) => sum + (job.outputBlob?.size ?? 0), 0);
-		for (const job of jobs) {
-			if (bytes <= OUTPUT_BUDGET) break;
-			if (!job.outputBlob || job.id === activeId) continue;
-			bytes -= job.outputBlob.size;
-			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
-			updateJob(job.id, { outputBlob: undefined, outputUrl: undefined });
-		}
-	}
-
-	async function ensureOutput(id: string): Promise<Blob | undefined> {
-		const job = getJob(id);
-		if (!job) return undefined;
-		if (job.outputBlob) return job.outputBlob;
-		if (!job.outputFormat) return undefined;
-		const pending = new Promise<Blob | undefined>((resolve) => {
-			const list = waiters.get(id) ?? [];
-			list.push(resolve);
-			waiters.set(id, list);
-		});
-		enqueue([id], true);
-		return pending;
-	}
-
-	async function drain() {
-		if (draining) return;
-		draining = true;
-		processing = true;
-
-		while (queue.length > 0) {
-			const id = queue.shift();
-			if (!id) continue;
-
-			const job = getJob(id);
-			if (!job) continue;
-
-			const runGeneration = generation;
-
-			updateJob(id, { status: 'decoding', error: undefined, targetMissed: undefined });
-
-			try {
-				const source = await getSource(job);
-				if (!getJob(id)) {
-					decodedCache.forget(id);
-					if (source.beforeUrl) URL.revokeObjectURL(source.beforeUrl);
-					if (source.thumbUrl) URL.revokeObjectURL(source.thumbUrl);
-					continue;
-				}
-				if (runGeneration !== generation) {
-					resolveWaiters(id);
-					markStale(id);
-					continue;
-				}
-
-				updateJob(id, {
-					status: 'encoding',
-					width: source.bitmap.width,
-					height: source.bitmap.height,
-					meta: source.meta,
-					beforeUrl: source.beforeUrl,
-					thumbUrl: source.thumbUrl
-				});
-
-				const result = await encodeJob(job, source.bitmap);
-				if (!getJob(id)) continue;
-				if (runGeneration !== generation) {
-					resolveWaiters(id);
-					markStale(id);
-					continue;
-				}
-
-				const previousUrl = getJob(id)?.outputUrl;
-				if (previousUrl) URL.revokeObjectURL(previousUrl);
-
-				const url = URL.createObjectURL(result.blob);
-				updateJob(id, {
-					status: 'done',
-					outputBlob: result.blob,
-					outputUrl: url,
-					outputFormat: result.format,
-					outputSize: result.blob.size,
-					outputWidth: result.width,
-					outputHeight: result.height,
-					usedQuality: result.quality,
-					targetMissed: result.targetMissed
-				});
-				resolveWaiters(id, result.blob);
-				evictOutputs();
-			} catch (error) {
-				if (runGeneration !== generation) {
-					resolveWaiters(id);
-					markStale(id);
-					continue;
-				}
-
-				const previous = getJob(id);
-				if (previous?.outputUrl) URL.revokeObjectURL(previous.outputUrl);
-
-				updateJob(id, {
-					status: 'error',
-					error: friendlyError(error, job),
-					outputBlob: undefined,
-					outputUrl: undefined,
-					outputFormat: undefined,
-					outputSize: undefined,
-					outputWidth: undefined,
-					outputHeight: undefined,
-					usedQuality: undefined,
-					targetMissed: undefined
-				});
-				resolveWaiters(id);
-			}
-		}
-
-		draining = false;
-		processing = false;
-	}
-
-	async function getSource(job: ImageJob) {
-		const remembered = decodedCache.recall(job.id);
-		if (remembered) {
-			if (job.hasAlpha === undefined) {
-				const hasAlpha = await detectAlpha(remembered.bitmap);
-				updateJob(job.id, { hasAlpha });
-			}
-			const previews = await ensurePreviews(job, remembered.bitmap);
-			return {
-				bitmap: remembered.bitmap,
-				meta: job.meta ?? { width: remembered.bitmap.width, height: remembered.bitmap.height },
-				...previews
-			};
-		}
-
-		let bitmap: ImageBitmap;
-		let meta: SourceMeta;
-
-		if (job.isRaw) {
-			const raw = await decodeRaw(job.file, {
-				halfSize: settings.rawHalfSize,
-				cameraWb: settings.cameraWb
-			});
-			bitmap = raw.bitmap;
-			meta = raw.meta;
-		} else {
-			bitmap = await decodeStandard(job.file, (fallbackDecoder ??= new FallbackDecoder()));
-			meta = { width: bitmap.width, height: bitmap.height };
-		}
-
-		decodedCache.remember(job.id, bitmap);
-		const hasAlpha = await detectAlpha(bitmap);
-		updateJob(job.id, { width: bitmap.width, height: bitmap.height, meta, hasAlpha });
-
-		const previews = await ensurePreviews(job, bitmap);
-		return { bitmap, meta, ...previews };
-	}
-
-	async function ensurePreviews(job: ImageJob, bitmap: ImageBitmap) {
-		if (job.beforeUrl && job.thumbUrl) {
-			return { beforeUrl: job.beforeUrl, thumbUrl: job.thumbUrl };
-		}
-
-		try {
-			const previews = await buildPreviews(bitmap);
-			updateJob(job.id, { beforeUrl: previews.beforeUrl, thumbUrl: previews.thumbUrl });
-			return previews;
-		} catch {
-			return { beforeUrl: job.beforeUrl, thumbUrl: job.thumbUrl };
-		}
-	}
-
-	async function encodeJob(job: ImageJob, bitmap: ImageBitmap) {
-		const format = resolveOutputFormat(settings.format, job);
-		const size = computeOutputSize(
-			bitmap.width,
-			bitmap.height,
-			settings.resizeMode,
-			settings.maxEdge,
-			settings.percent
-		);
-		const targetBytes = settings.targetMode ? Math.max(1024, Math.round(settings.targetKb * 1024)) : undefined;
-
-		const copy = await copyBitmap(bitmap, size.width, size.height);
-		const result = await (encoder ??= new ImageEncoder()).encode({
-			bitmap: copy,
-			format,
-			width: size.width,
-			height: size.height,
-			quality: settings.quality,
-			targetBytes,
-			matte: settings.matte
-		});
-
-		return { ...result, format };
-	}
-
-	async function copyBitmap(bitmap: ImageBitmap, width: number, height: number) {
-		try {
-			return await createImageBitmap(bitmap, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
-		} catch {
-			const canvas = new OffscreenCanvas(width, height);
-			const context = canvas.getContext('2d');
-			if (!context) throw new Error('Canvas is unavailable.');
-			context.drawImage(bitmap, 0, 0, width, height);
-			return canvas.transferToImageBitmap();
-		}
-	}
-
-	function markStale(id: string) {
-		const job = getJob(id);
-		if (!job) return;
-		updateJob(id, { status: job.outputUrl ? 'stale' : 'queued' });
-	}
-
-	function scheduleReprocess() {
-		clearTimeout(reprocessTimer);
-		reprocessTimer = setTimeout(() => {
-			if (jobs.length === 0) return;
-
-			generation += 1;
-			queue = [];
-
-			for (const job of jobs) {
-				if (job.outputUrl) updateJob(job.id, { status: 'stale' });
-				else if (job.status === 'error') updateJob(job.id, { status: 'queued', error: undefined });
-			}
-
-			const ids = jobs.map((job) => job.id);
-			enqueue(activeFirst(ids), true);
-		}, 380);
-	}
-
-	function activeFirst(ids: string[]) {
-		if (!activeId) return ids;
-		return [activeId, ...ids.filter((id) => id !== activeId)];
-	}
-
-	function stopProcessing() {
-		generation += 1;
-		queue = [];
-		resolveAllWaiters();
-		processing = false;
-
-		for (const job of jobs) {
-			if (job.status === 'decoding' || job.status === 'encoding') markStale(job.id);
-		}
-	}
-
-	/** Picks up the jobs Stop left queued; nothing else re-enqueues them. */
-	function resumeQueue() {
-		const ids = jobs.filter((job) => job.status === 'queued').map((job) => job.id);
-		if (ids.length > 0) enqueue(activeFirst(ids));
-	}
-
-	function invalidateRawSources() {
-		untrack(() => {
-			for (const job of jobs) {
-				if (!job.isRaw) continue;
-				decodedCache.forget(job.id);
-				if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
-				if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
-				updateJob(job.id, { beforeUrl: undefined, thumbUrl: undefined });
-			}
-		});
-	}
-
-	function removeJob(id: string) {
-		const job = getJob(id);
-		if (!job) return;
-
-		resolveWaiters(id);
-		queue = queue.filter((entry) => entry !== id);
-		decodedCache.forget(id);
-		if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
-		if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
-		if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
-
-		const remaining = jobs.filter((entry) => entry.id !== id);
-		jobs = remaining;
-		if (activeId === id) activeId = remaining[0]?.id;
+		processor.addJobs(accepted);
 	}
 
 	function clearAll() {
-		generation += 1;
-		queue = [];
-		resolveAllWaiters();
-		processing = false;
-		clearTimeout(reprocessTimer);
-
-		for (const job of jobs) {
-			decodedCache.forget(job.id);
-			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
-			if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
-			if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
-		}
-
-		jobs = [];
-		activeId = undefined;
+		processor.clearAll();
 		notice = '';
 	}
 
 	async function downloadActive() {
-		const job = activeJob;
+		const job = processor.activeJob;
 		if (!job) return;
-		const blob = await ensureOutput(job.id);
-		const fresh = getJob(job.id);
+		const blob = await processor.ensureOutput(job.id);
+		const fresh = processor.getJob(job.id);
 		if (blob && fresh?.outputFormat) {
 			void saveFile(blob, outputFileName(fresh.name, fresh.outputFormat));
 		}
 	}
 
 	async function downloadAll() {
-		if (readyJobs.length < 2) return;
+		if (processor.readyJobs.length < 2) return;
 
-		const total = readyJobs.reduce((sum, job) => sum + (job.outputSize ?? 0), 0);
+		const total = processor.readyJobs.reduce((sum, job) => sum + (job.outputSize ?? 0), 0);
 		if (total > ZIP_BUDGET) {
 			notice = `That is too much for one ZIP (${formatBytes(ZIP_BUDGET)}). Download the images one by one.`;
 			return;
@@ -485,8 +115,8 @@
 		try {
 			const used = new Set<string>();
 			const entries: Array<{ name: string; blob: Blob }> = [];
-			for (const job of readyJobs) {
-				const blob = await ensureOutput(job.id);
+			for (const job of processor.readyJobs) {
+				const blob = await processor.ensureOutput(job.id);
 				if (!blob) throw new Error('output unavailable');
 				entries.push({ name: uniqueName(outputFileName(job.name, job.outputFormat!), used), blob });
 			}
@@ -498,19 +128,7 @@
 		}
 	}
 
-	onDestroy(() => {
-		generation += 1;
-		queue = [];
-		clearTimeout(reprocessTimer);
-		encoder?.dispose();
-		fallbackDecoder?.dispose();
-		for (const job of jobs) {
-			decodedCache.forget(job.id);
-			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
-			if (job.beforeUrl) URL.revokeObjectURL(job.beforeUrl);
-			if (job.thumbUrl) URL.revokeObjectURL(job.thumbUrl);
-		}
-	});
+	onDestroy(() => processor.dispose());
 </script>
 
 <svelte:head>
@@ -548,32 +166,32 @@
 		</div>
 	{/if}
 
-	{#if jobs.length === 0}
+	{#if processor.jobs.length === 0}
 		<DropZone onfiles={addFiles} />
 	{:else}
 		<FileStrip
-			{jobs}
-			activeId={activeJob?.id}
-			onselect={(id) => (activeId = id)}
-			onremove={removeJob}
+			jobs={processor.jobs}
+			activeId={processor.activeJob?.id}
+			onselect={(id) => (processor.activeId = id)}
+			onremove={(id) => processor.removeJob(id)}
 			onclear={clearAll}
 			onfiles={addFiles}
 		/>
 
 		<ResultCard
-			job={activeJob}
-			jobsCount={jobs.length}
-			{readyCount}
-			{doneCount}
-			{queuedCount}
-			busy={processing}
+			job={processor.activeJob}
+			jobsCount={processor.jobs.length}
+			readyCount={processor.readyCount}
+			doneCount={processor.doneCount}
+			queuedCount={processor.queuedCount}
+			busy={processor.processing}
 			{zipping}
 			ondownload={downloadActive}
 			ondownloadall={downloadAll}
-			onstop={stopProcessing}
-			onresume={resumeQueue}
+			onstop={() => processor.stopProcessing()}
+			onresume={() => processor.resumeQueue()}
 		/>
 
-		<QuickSettings bind:settings {mode} {hasRaw} onreset={resetSettings} />
+		<QuickSettings bind:settings {mode} hasRaw={processor.hasRaw} onreset={resetSettings} />
 	{/if}
 </div>
