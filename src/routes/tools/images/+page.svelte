@@ -618,7 +618,6 @@
 <div class="flex flex-col gap-3">
 	<div class="flex flex-col gap-1">
 		<h2>{modeCopy.title}</h2>
-		<p class="text-sm">{modeCopy.description}</p>
 	</div>
 
 	<ModeTabs {mode} onchange={selectMode} />
