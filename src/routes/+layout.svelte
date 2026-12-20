@@ -79,9 +79,6 @@
 	<footer class="site-footer">
 		<p class="footer-text">
 			<ThemeToggle />
-			{#if page.url.pathname !== '/tools'}
-				<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
-			{/if}
 			{#if commitUrl}
 				<a
 					class="underline-offset-2 hover:underline"
@@ -94,6 +91,10 @@
 				</a>
 			{:else}
 				<span title="Version {__APP_VERSION__}">v{__APP_VERSION__} · {__APP_COMMIT__}</span>
+			{/if}
+			{#if page.url.pathname !== '/tools'}
+				<span aria-hidden="true">•</span>
+				<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
 			{/if}
 		</p>
 	</footer>
