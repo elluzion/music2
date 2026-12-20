@@ -18,6 +18,7 @@
 		"lint": "oxlint && oxfmt --check",
 		"lint:fix": "oxlint --fix && oxfmt",
 		"format": "oxfmt",
+		"check:samples": "bun scripts/check-image-samples.ts",
 		"new-release": "bun scripts/new-release.ts"
 	},
 	"devDependencies": {

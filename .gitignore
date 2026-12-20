@@ -10,6 +10,9 @@ node_modules
 .DS_Store
 Thumbs.db
 
+# Local optional image fixtures
+/tests/image-samples
+
 # Env
 .env
 .env.*

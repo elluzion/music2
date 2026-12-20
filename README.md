@@ -35,6 +35,21 @@ rendered per request, so no redeploy is needed for the date to take effect
 (editing the YAML itself still deploys like any other change). `bun run build` fails on duplicate
 ids/permalinks and on previews missing from `static/tracks/`.
 
+## Image sample checks
+
+```bash
+# synthetic TIFF and Sony lens correction checks
+bun run check:samples
+
+# also verify local HEIC/TIFF fixtures and Sony ARW files
+bun run check:samples /path/to/image/samples
+```
+
+The script always runs small synthetic TIFF and Sony ARW lens corrections. Any
+HEIC, TIFF or recognized ARW files (`a6100-16mm.arw`, `zve10.arw`, `test.arw`)
+in the given directories are checked too; missing samples are skipped. Set
+`IMAGE_SAMPLES_DIR` (colon-separated) instead of passing paths.
+
 ## Building
 
 To create a production version of your app:
