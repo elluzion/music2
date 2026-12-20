@@ -7,6 +7,7 @@ export function GET() {
 		{ path: '/tools', lastmod: undefined },
 		{ path: '/tools/analyzer', lastmod: undefined },
 		{ path: '/tools/images', lastmod: undefined },
+		{ path: '/tools/pdf', lastmod: undefined },
 		...getAllSongs().map((song) => ({
 			path: `/${song.permalink}`,
 			lastmod: song.releaseDate.toISOString().slice(0, 10)

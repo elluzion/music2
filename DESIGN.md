@@ -291,7 +291,8 @@ Borders are rare and always hairline: a 1px Warm Ash border on the theme toggle 
 
 ### Inputs / Fields
 
-- **Style:** There are no text inputs. The analyzer's uploader is a 128px tall pale-stone panel at 16px radius with a 1px inset stone ring and centered upload icon plus format line.
+- **Style:** There are no text inputs outside the tools. The analyzer's uploader is a 128px tall pale-stone panel at 16px radius with a 1px inset stone ring and centered upload icon plus format line.
+- **Tool text/number inputs:** 40px tall, 8px radius, Pale Stone at 60% with a 1px inset stone ring; focus is a 2px rose ring at 60%. The PDF builder's title field is the text precedent (14px Space Grotesk, secondary placeholder); numeric fields add a mono suffix unit.
 - **Focus / Drag:** Dragging swaps to `ring-2 ring-primary` and deepens the stone fill; the file input itself is visually hidden.
 - **Progress:** A rose-at-15% fill grows from the left behind the label; the percentage is set in mono.
 - **Error:** A white card with a 1px rose-at-30% ring and a rose Material Symbol, body copy in charcoal.
