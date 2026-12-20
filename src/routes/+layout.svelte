@@ -13,7 +13,7 @@
 	let { children }: { children: Snippet } = $props();
 
 	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
+		if (navigation.shallow || !document.startViewTransition) return;
 
 		const root = document.documentElement;
 		const isBackNav = navigation.type === 'popstate' && navigation.delta !== undefined && navigation.delta < 0;
