@@ -168,7 +168,7 @@
 		{/if}
 
 		<div class="mt-1 flex flex-wrap items-center gap-2">
-			<Button variant="primary" class="flex h-10! items-center gap-2" disabled={!job?.outputBlob} onclick={ondownload}>
+			<Button variant="primary" class="flex h-10! items-center gap-2" disabled={!job?.outputFormat} onclick={ondownload}>
 				<IconDownload size={16} />
 				Download{outputLabel ? ` ${outputLabel}` : ''}
 			</Button>

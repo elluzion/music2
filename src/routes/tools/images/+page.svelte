@@ -44,6 +44,7 @@
 	};
 
 	const CACHE_BUDGET = isHandheld ? 96 * 1024 * 1024 : 320 * 1024 * 1024;
+	const OUTPUT_BUDGET = isHandheld ? 64 * 1024 * 1024 : 256 * 1024 * 1024;
 	/** A ZIP holds every entry plus the archive in memory, so phones get less. */
 	const ZIP_BUDGET = isHandheld ? 48 * 1024 * 1024 : 120 * 1024 * 1024;
 
@@ -69,11 +70,14 @@
 
 	const decoded = new Map<string, { bitmap: ImageBitmap; bytes: number }>();
 	let cachedBytes = 0;
+	const waiters = new Map<string, Array<(blob: Blob | undefined) => void>>();
 
 	const modeCopy = $derived(MODE_COPY[mode]);
 	const hasRaw = $derived(jobs.some((job) => job.isRaw));
 	const activeJob = $derived(jobs.find((job) => job.id === activeId) ?? jobs[0]);
-	const readyJobs = $derived(jobs.filter((job) => job.outputUrl && job.outputBlob && job.outputFormat));
+	const readyJobs = $derived(
+		jobs.filter((job) => job.outputFormat && (job.status === 'done' || job.status === 'stale'))
+	);
 	const readyCount = $derived(readyJobs.length);
 	const doneCount = $derived(jobs.filter((job) => job.status === 'done').length);
 	const queuedCount = $derived(jobs.filter((job) => job.status === 'queued').length);
@@ -90,6 +94,11 @@
 		}
 
 		scheduleReprocess();
+	});
+
+	$effect(() => {
+		const job = jobs.find((entry) => entry.id === activeId);
+		if (job && job.status === 'done' && !job.outputUrl && job.outputFormat) void ensureOutput(job.id);
 	});
 
 	function modeFromUrl(searchParams: { get: (key: string) => string | null }): Mode {
@@ -202,6 +211,42 @@
 		void drain();
 	}
 
+	function resolveWaiters(id: string, blob?: Blob) {
+		const pending = waiters.get(id);
+		if (!pending) return;
+		waiters.delete(id);
+		for (const resolve of pending) resolve(blob);
+	}
+
+	function resolveAllWaiters() {
+		for (const id of [...waiters.keys()]) resolveWaiters(id);
+	}
+
+	function evictOutputs() {
+		let bytes = jobs.reduce((sum, job) => sum + (job.outputBlob?.size ?? 0), 0);
+		for (const job of jobs) {
+			if (bytes <= OUTPUT_BUDGET) break;
+			if (!job.outputBlob || job.id === activeId) continue;
+			bytes -= job.outputBlob.size;
+			if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
+			updateJob(job.id, { outputBlob: undefined, outputUrl: undefined });
+		}
+	}
+
+	async function ensureOutput(id: string): Promise<Blob | undefined> {
+		const job = getJob(id);
+		if (!job) return undefined;
+		if (job.outputBlob) return job.outputBlob;
+		if (!job.outputFormat) return undefined;
+		const pending = new Promise<Blob | undefined>((resolve) => {
+			const list = waiters.get(id) ?? [];
+			list.push(resolve);
+			waiters.set(id, list);
+		});
+		enqueue([id], true);
+		return pending;
+	}
+
 	async function drain() {
 		if (draining) return;
 		draining = true;
@@ -227,6 +272,7 @@
 					continue;
 				}
 				if (runGeneration !== generation) {
+					resolveWaiters(id);
 					markStale(id);
 					continue;
 				}
@@ -243,6 +289,7 @@
 				const result = await encodeJob(job, source.bitmap);
 				if (!getJob(id)) continue;
 				if (runGeneration !== generation) {
+					resolveWaiters(id);
 					markStale(id);
 					continue;
 				}
@@ -262,8 +309,11 @@
 					usedQuality: result.quality,
 					targetMissed: result.targetMissed
 				});
+				resolveWaiters(id, result.blob);
+				evictOutputs();
 			} catch (error) {
 				if (runGeneration !== generation) {
+					resolveWaiters(id);
 					markStale(id);
 					continue;
 				}
@@ -283,6 +333,7 @@
 					usedQuality: undefined,
 					targetMissed: undefined
 				});
+				resolveWaiters(id);
 			}
 		}
 
@@ -411,6 +462,7 @@
 	function stopProcessing() {
 		generation += 1;
 		queue = [];
+		resolveAllWaiters();
 		processing = false;
 
 		for (const job of jobs) {
@@ -476,6 +528,7 @@
 		const job = getJob(id);
 		if (!job) return;
 
+		resolveWaiters(id);
 		queue = queue.filter((entry) => entry !== id);
 		forgetDecoded(id);
 		if (job.outputUrl) URL.revokeObjectURL(job.outputUrl);
@@ -490,6 +543,7 @@
 	function clearAll() {
 		generation += 1;
 		queue = [];
+		resolveAllWaiters();
 		processing = false;
 		clearTimeout(reprocessTimer);
 
@@ -505,16 +559,20 @@
 		notice = '';
 	}
 
-	function downloadActive() {
+	async function downloadActive() {
 		const job = activeJob;
-		if (!job?.outputBlob || !job.outputFormat) return;
-		void saveFile(job.outputBlob, outputFileName(job.name, job.outputFormat));
+		if (!job) return;
+		const blob = await ensureOutput(job.id);
+		const fresh = getJob(job.id);
+		if (blob && fresh?.outputFormat) {
+			void saveFile(blob, outputFileName(fresh.name, fresh.outputFormat));
+		}
 	}
 
 	async function downloadAll() {
 		if (readyJobs.length < 2) return;
 
-		const total = readyJobs.reduce((sum, job) => sum + (job.outputBlob?.size ?? 0), 0);
+		const total = readyJobs.reduce((sum, job) => sum + (job.outputSize ?? 0), 0);
 		if (total > ZIP_BUDGET) {
 			notice = `That is too much for one ZIP (${formatBytes(ZIP_BUDGET)}). Download the images one by one.`;
 			return;
@@ -523,10 +581,12 @@
 		zipping = true;
 		try {
 			const used = new Set<string>();
-			const entries = readyJobs.map((job) => ({
-				name: uniqueName(outputFileName(job.name, job.outputFormat!), used),
-				blob: job.outputBlob!
-			}));
+			const entries: Array<{ name: string; blob: Blob }> = [];
+			for (const job of readyJobs) {
+				const blob = await ensureOutput(job.id);
+				if (!blob) throw new Error('output unavailable');
+				entries.push({ name: uniqueName(outputFileName(job.name, job.outputFormat!), used), blob });
+			}
 			await saveFile(await makeZip(entries), `elluzion-images-${entries.length}.zip`);
 		} catch {
 			notice = 'Could not build the ZIP file. Try downloading the images one by one.';
