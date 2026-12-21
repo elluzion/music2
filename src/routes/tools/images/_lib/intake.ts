@@ -1,9 +1,6 @@
 import { MAX_FILES, MAX_FILE_SIZE, formatBytes, isSupportedInput } from './formats.js';
 
-export function filterAcceptedFiles(
-	files: ArrayLike<File>,
-	room: number
-): { accepted: File[]; rejected: string[] } {
+export function filterAcceptedFiles(files: ArrayLike<File>, room: number): { accepted: File[]; rejected: string[] } {
 	const rejected: string[] = [];
 	const accepted: File[] = [];
 
