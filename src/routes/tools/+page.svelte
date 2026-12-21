@@ -62,6 +62,12 @@
 			tags: ['Audio', 'Analysis']
 		},
 		{
+			title: 'PDF builder',
+			description: 'Merge PDFs and turn images or text into one document',
+			href: '/tools/pdf',
+			tags: ['PDF', 'Merge', 'Convert']
+		},
+		{
 			title: 'Image converter',
 			description: 'Convert photos and camera RAW to JPG, PNG, WebP or AVIF',
 			href: '/tools/images?mode=convert',
@@ -94,7 +100,7 @@
 	<title>Tools | Elluzion</title>
 	<meta
 		name="description"
-		content="Browser-based production tools by Elluzion — a local audio analyzer and an image studio for converting, compressing and resizing photos."
+		content="Browser-based production tools by Elluzion — a local audio analyzer, an image studio for converting, compressing and resizing photos, and a PDF builder for merging documents."
 	/>
 </svelte:head>
 
