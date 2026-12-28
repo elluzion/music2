@@ -10,10 +10,10 @@
 
 	let { settings = $bindable(), hasImages }: Props = $props();
 
-	const pageSizes: { id: PageSizeId; label: string; hint: string }[] = [
-		{ id: 'fit', label: 'Fit content', hint: 'Keeps each PDF page and image at its own size.' },
-		{ id: 'a4', label: 'A4', hint: 'Places every page on A4, centered on the background below.' },
-		{ id: 'letter', label: 'Letter', hint: 'Places every page on US Letter, centered on the background below.' }
+	const pageSizes: { id: PageSizeId; label: string }[] = [
+		{ id: 'fit', label: 'Fit content' },
+		{ id: 'a4', label: 'A4' },
+		{ id: 'letter', label: 'Letter' }
 	];
 
 	const edgePresets = [
@@ -28,8 +28,6 @@
 		{ value: '#ede7e4', label: 'Paper' },
 		{ value: '#0d0d0f', label: 'Black' }
 	];
-
-	const pageHint = $derived(pageSizes.find((size) => size.id === settings.pageSize)?.hint ?? '');
 </script>
 
 {#snippet label(text: string, hint?: string)}
@@ -51,7 +49,6 @@
 				</Chip>
 			{/each}
 		</div>
-		<span class="text-xs leading-relaxed text-secondary">{pageHint}</span>
 	</div>
 
 	<div class="flex flex-col gap-2">
@@ -64,9 +61,6 @@
 			maxlength="120"
 			class="h-10 w-full rounded-lg bg-surfaceVariant/60 px-3 text-sm ring-1 ring-surfaceVariant ring-inset placeholder:text-secondary/70 focus:ring-2 focus:ring-primary/60 focus:outline-none"
 		/>
-		<span class="text-xs leading-relaxed text-secondary">
-			Becomes the PDF title and file name. Empty uses the first file's name.
-		</span>
 	</div>
 
 	{#if hasImages}
@@ -76,9 +70,6 @@
 				<span class="font-mono text-xs font-bold tabular-nums">{settings.quality}</span>
 			</div>
 			<Slider wide min={0} max={100} step={1} bind:value={settings.quality} />
-			<span class="text-xs leading-relaxed text-secondary">
-				Applies when an image is re-encoded or resized. Untouched JPG and PNG files keep their bytes.
-			</span>
 		</div>
 
 		<div class="flex flex-col gap-2">

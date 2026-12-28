@@ -58,9 +58,6 @@
 			<span>{dragging ? 'Drop to add' : 'Drop files or click to browse'}</span>
 		</span>
 		<span class="font-mono text-xs text-secondary">PDF · JPG · PNG · WebP · HEIC · TIFF · SVG · TXT</span>
-		<span class="text-xs leading-relaxed text-secondary/80">
-			One document, in your order · files stay on this device
-		</span>
 	</button>
 
 	<input
