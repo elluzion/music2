@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Button from '#components/common/button.svelte';
 	import Spinner from '#components/common/spinner.svelte';
-	import { IconChevronDown, IconDownload, IconFileTypePdf, IconPlus } from '@tabler/icons-svelte';
+	import { IconChevronDown, IconDownload, IconExternalLink, IconFileTypePdf, IconPlus } from '@tabler/icons-svelte';
+	import { isIosSafari } from '../_lib/capabilities.js';
 	import { formatBytes, pageCountLabel } from '../_lib/formats.js';
 	import type { BuildResult } from '../_lib/types.js';
 
@@ -85,15 +86,27 @@
 				<IconDownload size={16} />
 				Download PDF
 			</Button>
-			<button
-				type="button"
-				aria-expanded={showPreview}
-				class="flex h-12 cursor-pointer items-center gap-1.5 rounded-lg bg-surfaceVariant px-3.5 text-sm font-medium transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
-				onclick={() => (showPreview = !showPreview)}
-			>
-				Preview
-				<IconChevronDown size={15} class="transition-transform duration-200 {showPreview ? 'rotate-180' : ''}" />
-			</button>
+			{#if isIosSafari}
+				<a
+					href={result.url}
+					target="_blank"
+					rel="noopener"
+					class="flex h-12 cursor-pointer items-center gap-1.5 rounded-lg bg-surfaceVariant px-3.5 text-sm font-medium text-onSurface transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+				>
+					Preview
+					<IconExternalLink size={15} />
+				</a>
+			{:else}
+				<button
+					type="button"
+					aria-expanded={showPreview}
+					class="flex h-12 cursor-pointer items-center gap-1.5 rounded-lg bg-surfaceVariant px-3.5 text-sm font-medium transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+					onclick={() => (showPreview = !showPreview)}
+				>
+					Preview
+					<IconChevronDown size={15} class="transition-transform duration-200 {showPreview ? 'rotate-180' : ''}" />
+				</button>
+			{/if}
 			<button
 				type="button"
 				class="flex h-12 cursor-pointer items-center gap-1.5 rounded-lg bg-transparent px-2 text-sm font-medium text-secondary underline-offset-2 transition-colors hover:text-onSurface hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
