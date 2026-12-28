@@ -54,22 +54,13 @@
 				>{items.length} · {formatBytes(totalSize)}</span
 			>
 		</span>
-		<span class="flex items-center gap-3">
-			<button
-				type="button"
-				class="cursor-pointer font-mono text-xs font-bold text-secondary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
-				onclick={() => input?.click()}
-			>
-				Add files
-			</button>
-			<button
-				type="button"
-				class="cursor-pointer font-mono text-xs font-bold text-secondary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
-				onclick={onclear}
-			>
-				Remove all
-			</button>
-		</span>
+		<button
+			type="button"
+			class="cursor-pointer font-mono text-xs font-bold text-secondary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+			onclick={onclear}
+		>
+			Remove all
+		</button>
 	</div>
 
 	<input
