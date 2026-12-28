@@ -1,6 +1,7 @@
-import { isHandheld } from './capabilities.js';
+/** Phones and tablets: touch input, less memory, no drag and drop. */
+export const isHandheld = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
-/** A phone puts a shared image into Photos; a blob download only lands in Files, if at all. */
+/** A phone puts a shared file into Files/Photos; a blob download only lands in Files, if at all. */
 export async function saveFile(blob: Blob, name: string) {
 	const file = new File([blob], name, { type: blob.type });
 

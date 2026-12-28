@@ -12,7 +12,7 @@
 	import { MAX_FILES, formatBytes, outputFileName } from './_lib/formats.js';
 	import { filterAcceptedFiles } from './_lib/intake.js';
 	import { MODE_COPY, defaultsFor, modeFromUrl } from './_lib/modes.js';
-	import { saveFile } from './_lib/download.js';
+	import { saveFile } from '#lib/helpers/download.js';
 	import { ImageProcessor } from './_lib/processor.svelte.js';
 	import type { Mode, Settings } from './_lib/types.js';
 	import { makeZip, uniqueName } from './_lib/zip.js';
@@ -75,10 +75,7 @@
 	function addFiles(fileList: FileList | null | undefined) {
 		if (!fileList) return;
 
-		const { accepted, rejected } = filterAcceptedFiles(
-			fileList,
-			Math.max(0, MAX_FILES - processor.jobs.length)
-		);
+		const { accepted, rejected } = filterAcceptedFiles(fileList, Math.max(0, MAX_FILES - processor.jobs.length));
 
 		notice = rejected.join(' ');
 

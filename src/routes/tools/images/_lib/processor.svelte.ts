@@ -5,13 +5,7 @@ import { FallbackDecoder } from './fallback-decoder.js';
 import { buildPreviews, computeOutputSize, decodeStandard, detectAlpha } from './decode.js';
 import { ImageEncoder } from './encoder-client.js';
 import { friendlyError } from './errors.js';
-import {
-	createJobId,
-	extensionOf,
-	isRawFile,
-	resolveOutputFormat,
-	sourceFormatLabel
-} from './formats.js';
+import { createJobId, extensionOf, isRawFile, resolveOutputFormat, sourceFormatLabel } from './formats.js';
 import { decodeRaw } from './raw.js';
 import type { ImageJob, Settings, SourceMeta } from './types.js';
 
