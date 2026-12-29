@@ -115,7 +115,7 @@ export function pageCountLabel(pages: number) {
 
 /** Slugifies the title (or falls back to the first file) into a safe file name. */
 export function outputFileName(title: string, fallbackName: string) {
-	const base = title.replace(/\.[^.]+$/, '');
+	const base = title.replace(/\.pdf$/i, '');
 	const slug = base
 		.normalize('NFKD')
 		.replace(/[\u0300-\u036f]/g, '')
