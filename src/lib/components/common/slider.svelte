@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { createSlider, melt } from '@melt-ui/svelte';
-	import { writable } from 'svelte/store';
+	import { get, writable } from 'svelte/store';
 
 	interface Props {
 		value?: number;
@@ -54,12 +54,20 @@
 		options.step.set(step);
 	});
 
+	// Melt's internal store only updates on pointer/keyboard interaction, so
+	// external value changes (reset, presets, playback) must be pushed back in
+	// or keyboard stepping starts from a stale position.
+	$effect(() => {
+		const next = value;
+		if (get(vv)[0] !== next) vv.set([next]);
+	});
+
 	vv.subscribe((newValue) => {
-		if (newValue) {
-			value = newValue[0];
-			if (onchange) {
-				onchange(value);
-			}
+		if (!newValue || newValue[0] === value) return;
+
+		value = newValue[0];
+		if (onchange) {
+			onchange(value);
 		}
 	});
 </script>
