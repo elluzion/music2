@@ -41,6 +41,8 @@ export class PdfBuilder {
 		for (const [index, item] of usable.entries()) {
 			if (hooks.isCancelled()) throw new BuildCancelledError();
 
+			const pagesBefore = assembler.pageCount;
+
 			try {
 				if (item.kind === 'pdf') {
 					const source = await PdfSourceReader.load(item.file);
@@ -53,6 +55,7 @@ export class PdfBuilder {
 				}
 			} catch (error) {
 				if (error instanceof BuildCancelledError || hooks.isCancelled()) throw new BuildCancelledError();
+				assembler.truncate(pagesBefore);
 				skipped.push(`"${item.name}": ${friendlyPdfError(error)}`);
 			}
 
