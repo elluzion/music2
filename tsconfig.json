@@ -11,5 +11,5 @@
 		"strict": true
 	},
 	"include": ["src", "*"],
-	"exclude": ["src/service-worker"]
+	"exclude": ["src/service-worker", "**/*.test.ts"]
 }
