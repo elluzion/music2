@@ -1,3 +1,4 @@
+import { Encodings } from '@pdf-lib/standard-fonts';
 import { StandardFonts, rgb, type PDFDocument, type PDFFont } from 'pdf-lib';
 import { PAGE_SIZES } from './formats.js';
 import type { PdfSettings } from './types.js';
@@ -59,7 +60,7 @@ export class TextPageRenderer {
 	}
 }
 
-/** `Blob.text()` is always UTF-8; honor a UTF-16 BOM so old Windows exports survive. */
+/** Honors UTF-16 BOMs and falls back to Windows-1252 for legacy non-UTF-8 files. */
 async function readText(file: File) {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
@@ -67,20 +68,26 @@ async function readText(file: File) {
 	if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
 	if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return new TextDecoder().decode(bytes.slice(3));
 
-	return new TextDecoder().decode(bytes);
+	try {
+		return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+	} catch {
+		return new TextDecoder('windows-1252').decode(bytes);
+	}
 }
 
 function sanitize(text: string) {
-	return text
-		.replace(/\r\n?/g, '\n')
-		.split('')
-		.map((char) => REPLACEMENTS[char] ?? (isWinAnsi(char) ? char : ''))
-		.join('');
-}
+	return Array.from(text.replace(/\r\n?/g, '\n'))
+		.map((char) => {
+			if (char === '\n') return char;
 
-function isWinAnsi(char: string) {
-	const code = char.codePointAt(0) ?? 0;
-	return char === '\n' || (code >= 0x20 && code <= 0xff);
+			const replacement = REPLACEMENTS[char];
+			if (replacement !== undefined) return replacement;
+
+			const code = char.codePointAt(0) ?? 0;
+			if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) return '';
+			return Encodings.WinAnsi.canEncodeUnicodeCodePoint(code) ? char : '';
+		})
+		.join('');
 }
 
 function wrapText(text: string, font: PDFFont, maxWidth: number): string[] {
