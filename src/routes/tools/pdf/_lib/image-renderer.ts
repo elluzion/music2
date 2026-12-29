@@ -1,4 +1,5 @@
 import { FallbackDecoder, detectFallbackFormat } from '../../images/_lib/fallback-decoder.js';
+import { decodeSvg, isSvgFile, svgSize } from '../../_lib/svg.js';
 import { extensionOf } from './formats.js';
 import type { PdfSettings, RenderedImage } from './types.js';
 
@@ -15,7 +16,7 @@ export class ImagePageRenderer {
 
 	/** Best-effort dimensions for the file list; the full decode happens at build time. */
 	async probe(file: File): Promise<{ width: number; height: number } | undefined> {
-		if (extensionOf(file.name) === 'svg' || file.type === 'image/svg+xml') {
+		if (isSvgFile(file)) {
 			try {
 				return svgSize(await file.text());
 			} catch {
@@ -74,7 +75,7 @@ export class ImagePageRenderer {
 		const swapped = turns % 2 === 1;
 
 		// SVG has no intrinsic pixel size worth keeping; rasterize it large.
-		const isSvg = extensionOf(file.name) === 'svg' || file.type === 'image/svg+xml';
+		const isSvg = isSvgFile(file);
 		const sourceLongEdge = Math.max(bitmap.width, bitmap.height);
 		const targetLongEdge = settings.maxEdge > 0 ? settings.maxEdge : isSvg ? 1920 : sourceLongEdge;
 		const scale = isSvg ? targetLongEdge / sourceLongEdge : Math.min(1, targetLongEdge / sourceLongEdge);
@@ -106,9 +107,9 @@ export class ImagePageRenderer {
 	private async decode(file: File): Promise<ImageBitmap> {
 		// `createImageBitmap` may rasterize SVG at a default size and aspect;
 		// the element path rebuilds it at its viewBox size instead.
-		if (extensionOf(file.name) === 'svg' || file.type === 'image/svg+xml') {
+		if (isSvgFile(file)) {
 			try {
-				return await this.decodeSvgThroughElement(file);
+				return await decodeSvg(file);
 			} catch {
 				// Fall through to the generic paths below.
 			}
@@ -130,28 +131,6 @@ export class ImagePageRenderer {
 				const { bitmap } = await (this.fallback ??= new FallbackDecoder()).decode(await file.arrayBuffer(), format);
 				return bitmap;
 			}
-		}
-	}
-
-	/** Rasterizes SVG at the size its width/height or viewBox declares. */
-	private async decodeSvgThroughElement(file: File): Promise<ImageBitmap> {
-		const size = svgSize(await file.text());
-		const url = URL.createObjectURL(file);
-		const image = new Image();
-		image.decoding = 'async';
-
-		try {
-			image.src = url;
-			await image.decode();
-
-			const canvas = new OffscreenCanvas(size.width, size.height);
-			const context = canvas.getContext('2d');
-			if (!context) throw new Error('Canvas is unavailable.');
-
-			context.drawImage(image, 0, 0, size.width, size.height);
-			return canvas.transferToImageBitmap();
-		} finally {
-			URL.revokeObjectURL(url);
 		}
 	}
 
@@ -182,31 +161,4 @@ function isEmbeddable(file: File) {
 	return (
 		['jpg', 'jpeg', 'png'].includes(extensionOf(file.name)) || file.type === 'image/jpeg' || file.type === 'image/png'
 	);
-}
-
-/** Intrinsic SVG size in pixels: explicit dimensions win, then the viewBox aspect. */
-function svgSize(text: string) {
-	const tag = /<svg\b[^>]*>/i.exec(text)?.[0] ?? '';
-	const px = (name: string) => {
-		const match = new RegExp(`${name}\\s*=\\s*["']?([0-9]*\\.?[0-9]+)`).exec(tag);
-		return match ? parseFloat(match[1]) : undefined;
-	};
-
-	const width = px('width');
-	const height = px('height');
-	if (width && height) return { width: Math.round(width), height: Math.round(height) };
-
-	const viewBox = /viewBox\s*=\s*["']\s*([0-9.]+)[\s,]+([0-9.]+)[\s,]+([0-9.]+)[\s,]+([0-9.]+)/.exec(tag);
-	if (viewBox) {
-		const boxWidth = parseFloat(viewBox[3]);
-		const boxHeight = parseFloat(viewBox[4]);
-		const longEdge = 1920;
-		const scale = longEdge / Math.max(boxWidth, boxHeight);
-		return {
-			width: Math.max(1, Math.round(boxWidth * scale)),
-			height: Math.max(1, Math.round(boxHeight * scale))
-		};
-	}
-
-	return { width: 1920, height: 1080 };
 }
