@@ -1,14 +1,12 @@
 <script lang="ts">
-	import {
-		IconArrowsUpDown,
-		IconChartBar,
-		IconCheck,
-		IconCopy,
-		IconMetronome,
-		IconMusic,
-		IconVolume,
-		type Icon
-	} from '@tabler/icons-svelte';
+	import type { Icon } from '@tabler/icons-svelte';
+	import IconArrowsUpDown from '@tabler/icons-svelte/icons/arrows-up-down';
+	import IconChartBar from '@tabler/icons-svelte/icons/chart-bar';
+	import IconCheck from '@tabler/icons-svelte/icons/check';
+	import IconCopy from '@tabler/icons-svelte/icons/copy';
+	import IconMetronome from '@tabler/icons-svelte/icons/metronome';
+	import IconMusic from '@tabler/icons-svelte/icons/music';
+	import IconVolume from '@tabler/icons-svelte/icons/volume';
 	import { onDestroy } from 'svelte';
 	import type { WorkerData } from '../_lib/types.js';
 	import { formatKey } from '../_lib/utils.js';

@@ -49,6 +49,23 @@
 		"no-prototype-builtins": "error",
 		"no-redeclare": "error",
 		"no-regex-spaces": "error",
+		"no-restricted-imports": [
+			"error",
+			{
+				"paths": [
+					{
+						"name": "@tabler/icons-svelte",
+						"allowTypeImports": true,
+						"message": "Import icons from '@tabler/icons-svelte/icons/<name>' — the root barrel loads all ~6,500 icon components and stalls the dev server."
+					},
+					{
+						"name": "@tabler/icons-svelte/icons",
+						"allowTypeImports": true,
+						"message": "Import icons from '@tabler/icons-svelte/icons/<name>' — the barrel loads all ~6,500 icon components and stalls the dev server."
+					}
+				]
+			}
+		],
 		"no-self-assign": "error",
 		"no-setter-return": "error",
 		"no-shadow-restricted-names": "error",

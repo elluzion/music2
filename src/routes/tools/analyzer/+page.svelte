@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { storedState } from '#lib/state/stored-state.svelte.js';
-	import { IconAlertCircle } from '@tabler/icons-svelte';
+	import IconAlertCircle from '@tabler/icons-svelte/icons/alert-circle';
 	import { onDestroy, onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import FileUploadInput from './_components/file-upload-input.svelte';

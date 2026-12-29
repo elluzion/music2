@@ -7,7 +7,8 @@
 	import { player } from '#lib/state/player.svelte.js';
 	import { theme } from '#lib/state/theme.svelte.js';
 	import { page } from '$app/state';
-	import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
+	import IconPlayerPause from '@tabler/icons-svelte/icons/player-pause';
+	import IconPlayerPlay from '@tabler/icons-svelte/icons/player-play';
 	import { onDestroy } from 'svelte';
 	import DownloadButton from './_components/download-button.svelte';
 

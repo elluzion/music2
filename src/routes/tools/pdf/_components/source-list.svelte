@@ -1,16 +1,14 @@
 <script lang="ts">
 	import Spinner from '#components/common/spinner.svelte';
-	import {
-		IconChevronDown,
-		IconChevronUp,
-		IconFileText,
-		IconFileTypePdf,
-		IconGripVertical,
-		IconPhoto,
-		IconPlus,
-		IconRotateClockwise,
-		IconX
-	} from '@tabler/icons-svelte';
+	import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
+	import IconChevronUp from '@tabler/icons-svelte/icons/chevron-up';
+	import IconFileText from '@tabler/icons-svelte/icons/file-text';
+	import IconFileTypePdf from '@tabler/icons-svelte/icons/file-type-pdf';
+	import IconGripVertical from '@tabler/icons-svelte/icons/grip-vertical';
+	import IconPhoto from '@tabler/icons-svelte/icons/photo';
+	import IconPlus from '@tabler/icons-svelte/icons/plus';
+	import IconRotateClockwise from '@tabler/icons-svelte/icons/rotate-clockwise';
+	import IconX from '@tabler/icons-svelte/icons/x';
 	import { flip } from 'svelte/animate';
 	import { ACCEPTED_INPUT, formatBytes } from '../_lib/formats.js';
 	import type { PdfSourceItem } from '../_lib/types.js';

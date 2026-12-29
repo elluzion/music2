@@ -2,7 +2,7 @@
 	import Button from '#components/common/button.svelte';
 	import DropdownMenu from '#components/common/dropdown-menu.svelte';
 	import type { DownloadLink } from '#lib/types/song.js';
-	import { IconDownload } from '@tabler/icons-svelte';
+	import IconDownload from '@tabler/icons-svelte/icons/download';
 
 	interface Props {
 		links: DownloadLink[];

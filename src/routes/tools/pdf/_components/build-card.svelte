@@ -1,7 +1,11 @@
 <script lang="ts">
 	import Button from '#components/common/button.svelte';
 	import Spinner from '#components/common/spinner.svelte';
-	import { IconChevronDown, IconDownload, IconExternalLink, IconFileTypePdf, IconPlus } from '@tabler/icons-svelte';
+	import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
+	import IconDownload from '@tabler/icons-svelte/icons/download';
+	import IconExternalLink from '@tabler/icons-svelte/icons/external-link';
+	import IconFileTypePdf from '@tabler/icons-svelte/icons/file-type-pdf';
+	import IconPlus from '@tabler/icons-svelte/icons/plus';
 	import { isIosSafari } from '../_lib/capabilities.js';
 	import { formatBytes, pageCountLabel } from '../_lib/formats.js';
 	import type { BuildResult } from '../_lib/types.js';

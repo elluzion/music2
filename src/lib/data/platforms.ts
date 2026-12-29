@@ -1,16 +1,14 @@
 import type { Platform } from '#types/platform.js';
-import {
-	IconBrandAmazon,
-	IconBrandApple,
-	IconBrandDeezer,
-	IconBrandDiscord,
-	IconBrandInstagram,
-	IconBrandSoundcloud,
-	IconBrandSpotify,
-	IconBrandTidal,
-	IconBrandYoutube,
-	IconMusic
-} from '@tabler/icons-svelte';
+import IconBrandAmazon from '@tabler/icons-svelte/icons/brand-amazon';
+import IconBrandApple from '@tabler/icons-svelte/icons/brand-apple';
+import IconBrandDeezer from '@tabler/icons-svelte/icons/brand-deezer';
+import IconBrandDiscord from '@tabler/icons-svelte/icons/brand-discord';
+import IconBrandInstagram from '@tabler/icons-svelte/icons/brand-instagram';
+import IconBrandSoundcloud from '@tabler/icons-svelte/icons/brand-soundcloud';
+import IconBrandSpotify from '@tabler/icons-svelte/icons/brand-spotify';
+import IconBrandTidal from '@tabler/icons-svelte/icons/brand-tidal';
+import IconBrandYoutube from '@tabler/icons-svelte/icons/brand-youtube';
+import IconMusic from '@tabler/icons-svelte/icons/music';
 
 export const PLATFORMS: Platform[] = [
 	{

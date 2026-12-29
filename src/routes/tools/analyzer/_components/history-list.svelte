@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { formatDuration } from '#lib/helpers/date.js';
-	import { IconX } from '@tabler/icons-svelte';
+	import IconX from '@tabler/icons-svelte/icons/x';
 	import { flip } from 'svelte/animate';
 	import type { AnalysisRecord } from '../_lib/types.js';
 	import { formatKey } from '../_lib/utils.js';

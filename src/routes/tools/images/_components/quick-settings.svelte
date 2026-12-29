@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Chip from '#components/common/chip.svelte';
 	import Slider from '#components/common/slider.svelte';
-	import { IconAdjustments, IconChevronDown, IconRefresh } from '@tabler/icons-svelte';
+	import IconAdjustments from '@tabler/icons-svelte/icons/adjustments';
+	import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
+	import IconRefresh from '@tabler/icons-svelte/icons/refresh';
 	import { FORMAT_CHOICES } from '../_lib/formats.js';
 	import type { Mode, Settings } from '../_lib/types.js';
 

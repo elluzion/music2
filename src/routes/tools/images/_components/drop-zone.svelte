@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { IconFileUpload, IconUpload } from '@tabler/icons-svelte';
+	import IconFileUpload from '@tabler/icons-svelte/icons/file-upload';
+	import IconUpload from '@tabler/icons-svelte/icons/upload';
 	import { ACCEPTED_INPUT } from '../_lib/formats.js';
 
 	interface Props {

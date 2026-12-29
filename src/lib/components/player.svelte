@@ -2,7 +2,10 @@
 	import { formatDuration } from '#lib/helpers/date.js';
 	import { player } from '#lib/state/player.svelte.js';
 	import { goto } from '$app/navigation';
-	import { IconChevronDown, IconPlayerPause, IconPlayerPlay, IconX } from '@tabler/icons-svelte';
+	import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
+	import IconPlayerPause from '@tabler/icons-svelte/icons/player-pause';
+	import IconPlayerPlay from '@tabler/icons-svelte/icons/player-play';
+	import IconX from '@tabler/icons-svelte/icons/x';
 	import { fly } from 'svelte/transition';
 	import Slider from './common/slider.svelte';
 

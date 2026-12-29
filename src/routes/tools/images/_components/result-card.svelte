@@ -1,7 +1,11 @@
 <script lang="ts">
 	import Button from '#components/common/button.svelte';
 	import Spinner from '#components/common/spinner.svelte';
-	import { IconAlertCircle, IconArrowsLeftRight, IconDownload, IconFileZip, IconPhoto } from '@tabler/icons-svelte';
+	import IconAlertCircle from '@tabler/icons-svelte/icons/alert-circle';
+	import IconArrowsLeftRight from '@tabler/icons-svelte/icons/arrows-left-right';
+	import IconDownload from '@tabler/icons-svelte/icons/download';
+	import IconFileZip from '@tabler/icons-svelte/icons/file-zip';
+	import IconPhoto from '@tabler/icons-svelte/icons/photo';
 	import { OUTPUT_FORMATS, formatBytes, formatDimensions, metaSummary } from '../_lib/formats.js';
 	import type { ImageJob } from '../_lib/types.js';
 

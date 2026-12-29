@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatDuration } from '#lib/helpers/date.ts';
-	import { IconPlayerPause, IconPlayerPlay } from '@tabler/icons-svelte';
+	import IconPlayerPause from '@tabler/icons-svelte/icons/player-pause';
+	import IconPlayerPlay from '@tabler/icons-svelte/icons/player-play';
 	import { fade, scale } from 'svelte/transition';
 	import Button from './common/button.svelte';
 	import Slider from './common/slider.svelte';

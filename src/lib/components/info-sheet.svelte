@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Button from '#components/common/button.svelte';
-	import { IconChevronUp } from '@tabler/icons-svelte';
+	import IconChevronUp from '@tabler/icons-svelte/icons/chevron-up';
 	import { onDestroy, onMount } from 'svelte';
 	import Overlay from './common/overlay.svelte';
 	interface Props {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { saveFile } from '#lib/helpers/download.js';
-	import { IconAlertCircle, IconX } from '@tabler/icons-svelte';
+	import IconAlertCircle from '@tabler/icons-svelte/icons/alert-circle';
+	import IconX from '@tabler/icons-svelte/icons/x';
 	import { onDestroy } from 'svelte';
 	import BuildCard from './_components/build-card.svelte';
 	import DropZone from './_components/drop-zone.svelte';

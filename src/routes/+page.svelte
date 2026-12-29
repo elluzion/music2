@@ -3,7 +3,9 @@
 	import DropdownMenu from '#components/common/dropdown-menu.svelte';
 	import { resolvePlatform } from '#lib/data/platforms.js';
 	import { storedState } from '#lib/state/stored-state.svelte.js';
-	import { IconLayoutGrid, IconList, IconPlaylistAdd } from '@tabler/icons-svelte';
+	import IconLayoutGrid from '@tabler/icons-svelte/icons/layout-grid';
+	import IconList from '@tabler/icons-svelte/icons/list';
+	import IconPlaylistAdd from '@tabler/icons-svelte/icons/playlist-add';
 	import { blur } from 'svelte/transition';
 
 	let { data } = $props();

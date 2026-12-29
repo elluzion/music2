@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { IconAlertCircle, IconX } from '@tabler/icons-svelte';
+	import IconAlertCircle from '@tabler/icons-svelte/icons/alert-circle';
+	import IconX from '@tabler/icons-svelte/icons/x';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onDestroy } from 'svelte';

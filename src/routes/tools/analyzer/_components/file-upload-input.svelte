@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { IconFileUpload, IconUpload, IconWaveSine } from '@tabler/icons-svelte';
+	import IconFileUpload from '@tabler/icons-svelte/icons/file-upload';
+	import IconUpload from '@tabler/icons-svelte/icons/upload';
+	import IconWaveSine from '@tabler/icons-svelte/icons/wave-sine';
 	import { ALLOWED_EXTENSIONS, MAX_FILE_SIZE, formatFileSize, isSupportedAudioFile } from '../_lib/utils.js';
 
 	interface Props {

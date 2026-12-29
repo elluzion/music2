@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { IconArrowsDiagonal2, IconArrowsDiagonalMinimize2, IconPhoto } from '@tabler/icons-svelte';
+	import IconArrowsDiagonal2 from '@tabler/icons-svelte/icons/arrows-diagonal-2';
+	import IconArrowsDiagonalMinimize2 from '@tabler/icons-svelte/icons/arrows-diagonal-minimize-2';
+	import IconPhoto from '@tabler/icons-svelte/icons/photo';
 	import type { Mode } from '../_lib/types.js';
 
 	interface Props {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Button from '#components/common/button.svelte';
 	import type { Icon } from '@tabler/icons-svelte';
-	import { IconChevronDown } from '@tabler/icons-svelte';
+	import IconChevronDown from '@tabler/icons-svelte/icons/chevron-down';
 	import { cubicOut } from 'svelte/easing';
 
 	interface Item {

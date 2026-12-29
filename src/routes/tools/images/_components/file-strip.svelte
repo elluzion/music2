@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Spinner from '#components/common/spinner.svelte';
-	import { IconAlertCircle, IconPhoto, IconPlus, IconX } from '@tabler/icons-svelte';
+	import IconAlertCircle from '@tabler/icons-svelte/icons/alert-circle';
+	import IconPhoto from '@tabler/icons-svelte/icons/photo';
+	import IconPlus from '@tabler/icons-svelte/icons/plus';
+	import IconX from '@tabler/icons-svelte/icons/x';
 	import { flip } from 'svelte/animate';
 	import { ACCEPTED_INPUT } from '../_lib/formats.js';
 	import type { ImageJob } from '../_lib/types.js';
