@@ -64,6 +64,11 @@ export class PdfAssembler {
 		return this.textRenderer.renderInto(this.document, file, settings, isCancelled);
 	}
 
+	/** Removes pages added after `pageCount`, rolling back a source that failed mid-build. */
+	truncate(pageCount: number) {
+		while (this.pageCount > pageCount) this.document.removePage(this.pageCount - 1);
+	}
+
 	setMetadata(title: string) {
 		this.document.setTitle(title);
 		this.document.setAuthor('Elluzion');
@@ -78,8 +83,6 @@ export class PdfAssembler {
 
 	private async addNormalizedPage(sourcePage: PDFPage, totalRotation: number, settings: PdfSettings) {
 		const [sheetWidth, sheetHeight] = this.sheetSize(settings);
-		const page = this.document.addPage([sheetWidth, sheetHeight]);
-		this.fillMatte(page, settings);
 
 		// pdf-lib's `getSize()` reads the MediaBox and ignores `/Rotate`, and its
 		// page embedder drops `/Rotate` too. So the effective size swaps for a
@@ -92,19 +95,26 @@ export class PdfAssembler {
 		const x = (sheetWidth - sourceWidth * scale) / 2;
 		const y = (sheetHeight - sourceHeight * scale) / 2;
 
+		const boxWidth = sourcePage.getWidth();
+		const boxHeight = sourcePage.getHeight();
+		// Embed before adding the sheet so a failed embed leaves no blank page.
+		const embedded =
+			totalRotation === 0
+				? await this.document.embedPage(sourcePage)
+				: await this.document.embedPage(
+						sourcePage,
+						{ left: 0, bottom: 0, right: boxWidth, top: boxHeight },
+						rotationMatrix(totalRotation, boxWidth, boxHeight)
+					);
+
+		const page = this.document.addPage([sheetWidth, sheetHeight]);
+		this.fillMatte(page, settings);
+
 		if (totalRotation === 0) {
-			const embedded = await this.document.embedPage(sourcePage);
 			page.drawPage(embedded, { x, y, width: sourceWidth * scale, height: sourceHeight * scale });
 			return;
 		}
 
-		const boxWidth = sourcePage.getWidth();
-		const boxHeight = sourcePage.getHeight();
-		const embedded = await this.document.embedPage(
-			sourcePage,
-			{ left: 0, bottom: 0, right: boxWidth, top: boxHeight },
-			rotationMatrix(totalRotation, boxWidth, boxHeight)
-		);
 		// `drawPage` scales by the MediaBox size; with the rotation matrix the
 		// painted extent still lands at sourceWidth×sourceHeight times `scale`.
 		page.drawPage(embedded, { x, y, width: boxWidth * scale, height: boxHeight * scale });
