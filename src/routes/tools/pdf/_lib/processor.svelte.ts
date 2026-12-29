@@ -28,6 +28,9 @@ export class PdfProcessor {
 	private readonly builder = new PdfBuilder();
 	private readonly prober = new ImagePageRenderer();
 	private buildToken = 0;
+	private probeQueue: string[] = [];
+	private activeProbes = 0;
+	private readonly maxConcurrentProbes = 2;
 
 	get readyItems() {
 		return this.items.filter((item) => item.status === 'ready');
@@ -63,7 +66,7 @@ export class PdfProcessor {
 
 		this.items = [...this.items, ...added];
 		this.invalidateResult();
-		for (const item of added) void this.probe(item.id);
+		this.enqueueProbes(added.map((item) => item.id));
 		return rejected;
 	}
 
@@ -176,6 +179,7 @@ export class PdfProcessor {
 
 	clearAll() {
 		this.cancel();
+		this.probeQueue = [];
 		for (const item of this.items) {
 			if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
 		}
@@ -185,12 +189,33 @@ export class PdfProcessor {
 
 	dispose() {
 		this.buildToken += 1;
+		this.probeQueue = [];
 		this.builder.dispose();
 		this.prober.dispose();
 		for (const item of this.items) {
 			if (item.thumbUrl) URL.revokeObjectURL(item.thumbUrl);
 		}
 		if (this.result?.url) URL.revokeObjectURL(this.result.url);
+	}
+
+	private enqueueProbes(ids: string[]) {
+		this.probeQueue.push(...ids);
+		this.pumpProbes();
+	}
+
+	/** Keeps only a couple of probes alive at once so grouped PDFs do not spike memory. */
+	private pumpProbes() {
+		while (this.activeProbes < this.maxConcurrentProbes && this.probeQueue.length > 0) {
+			const id = this.probeQueue.shift();
+			if (!id) break;
+			if (!this.items.some((item) => item.id === id)) continue;
+
+			this.activeProbes += 1;
+			void this.probe(id).finally(() => {
+				this.activeProbes -= 1;
+				this.pumpProbes();
+			});
+		}
 	}
 
 	private async probe(id: string) {
