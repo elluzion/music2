@@ -15,6 +15,7 @@
 		progress: number;
 		progressLabel: string;
 		readyCount: number;
+		probingCount: number;
 		estimatedPages: number;
 		result?: BuildResult;
 		skipped: string[];
@@ -29,6 +30,7 @@
 		progress,
 		progressLabel,
 		readyCount,
+		probingCount,
 		estimatedPages,
 		result,
 		skipped,
@@ -132,7 +134,7 @@
 		<Button
 			variant="primary"
 			class="flex h-12! w-full items-center justify-center gap-2"
-			disabled={readyCount === 0}
+			disabled={readyCount === 0 || probingCount > 0}
 			onclick={onbuild}
 		>
 			<IconFileTypePdf size={16} />
@@ -141,6 +143,8 @@
 		<p class="text-center font-mono text-xs text-secondary tabular-nums" aria-live="polite">
 			{#if readyCount === 0}
 				Add at least one readable file
+			{:else if probingCount > 0}
+				Checking {probingCount} {probingCount === 1 ? 'file' : 'files'}…
 			{:else}
 				{readyCount}
 				{readyCount === 1 ? 'file' : 'files'} · {pageCountLabel(estimatedPages)}

@@ -6,9 +6,10 @@
 	interface Props {
 		settings: PdfSettings;
 		hasImages: boolean;
+		disabled?: boolean;
 	}
 
-	let { settings = $bindable(), hasImages }: Props = $props();
+	let { settings = $bindable(), hasImages, disabled = false }: Props = $props();
 
 	const pageSizes: { id: PageSizeId; label: string }[] = [
 		{ id: 'fit', label: 'Fit content' },
@@ -37,7 +38,11 @@
 	</div>
 {/snippet}
 
-<section class="flex flex-col gap-4 rounded-2xl bg-surface p-4" aria-label="Output settings">
+<section
+	class="flex flex-col gap-4 rounded-2xl bg-surface p-4 transition-opacity {disabled ? 'opacity-60' : ''}"
+	aria-label="Output settings"
+	inert={disabled}
+>
 	<h3 class="py-0 text-lg font-semibold">Output</h3>
 
 	<div class="flex flex-col gap-2">
