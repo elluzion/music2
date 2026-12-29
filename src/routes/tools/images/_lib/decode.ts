@@ -1,3 +1,4 @@
+import { decodeSvg, isSvgFile } from '../../_lib/svg.js';
 import { detectFallbackFormat, type FallbackDecoder } from './fallback-decoder.js';
 import type { ResizeMode } from './types.js';
 
@@ -13,6 +14,16 @@ export type PreviewSet = {
  * when the browser itself cannot read them.
  */
 export async function decodeStandard(file: File, fallback?: FallbackDecoder): Promise<ImageBitmap> {
+	// Browsers rasterize SVG through `createImageBitmap` at a default size
+	// instead of the declared width/height or viewBox; decode it explicitly.
+	if (isSvgFile(file)) {
+		try {
+			return await decodeSvg(file);
+		} catch {
+			// Fall through to the generic decoders below.
+		}
+	}
+
 	let nativeError: unknown;
 
 	try {
