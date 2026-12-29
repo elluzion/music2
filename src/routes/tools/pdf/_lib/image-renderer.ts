@@ -11,6 +11,78 @@ import type { PdfSettings, RenderedImage } from './types.js';
  * goes through a canvas: rotation and EXIF orientation are baked in, the long
  * edge is capped when asked for, and transparency is flattened onto the matte.
  */
+/** Reads EXIF orientation from a JPEG; defaults to 1 for non-JPEGs or missing EXIF. */
+function jpegOrientation(bytes: Uint8Array) {
+	if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return 1;
+
+	let offset = 2;
+	while (offset + 4 <= bytes.length) {
+		if (bytes[offset] !== 0xff) {
+			offset += 1;
+			continue;
+		}
+		while (offset < bytes.length && bytes[offset] === 0xff) offset += 1;
+		if (offset >= bytes.length) break;
+		const marker = bytes[offset++];
+		if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+		if (marker === 0xd9 || marker === 0xda) break;
+		if (offset + 2 > bytes.length) break;
+
+		const length = (bytes[offset] << 8) | bytes[offset + 1];
+		if (length < 2 || offset + length > bytes.length) break;
+		if (marker === 0xe1) {
+			const orientation = readExifOrientation(bytes, offset + 2, offset + length);
+			if (orientation !== undefined) return orientation;
+		}
+		offset += length;
+	}
+
+	return 1;
+}
+
+function readExifOrientation(bytes: Uint8Array, start: number, end: number) {
+	if (end - start < 14) return undefined;
+	// "Exif\0\0"
+	if (
+		bytes[start] !== 0x45 ||
+		bytes[start + 1] !== 0x78 ||
+		bytes[start + 2] !== 0x69 ||
+		bytes[start + 3] !== 0x66 ||
+		bytes[start + 4] !== 0 ||
+		bytes[start + 5] !== 0
+	) {
+		return undefined;
+	}
+
+	const tiff = start + 6;
+	if (end - tiff < 8) return undefined;
+	const little = bytes[tiff] === 0x49 && bytes[tiff + 1] === 0x49;
+	const big = bytes[tiff] === 0x4d && bytes[tiff + 1] === 0x4d;
+	if (!little && !big) return undefined;
+
+	const u16 = (at: number) => (little ? bytes[at] | (bytes[at + 1] << 8) : (bytes[at] << 8) | bytes[at + 1]);
+	const u32 = (at: number) =>
+		little
+			? (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0
+			: ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
+
+	if (u16(tiff + 2) !== 42) return undefined;
+	const ifd = tiff + u32(tiff + 4);
+	if (ifd < tiff || ifd + 2 > end) return undefined;
+
+	const entries = u16(ifd);
+	for (let index = 0; index < entries; index += 1) {
+		const entry = ifd + 2 + index * 12;
+		if (entry + 12 > end) break;
+		if (u16(entry) !== 0x0112) continue;
+		if (u16(entry + 2) !== 3 || u32(entry + 4) !== 1) return undefined;
+		const value = u16(entry + 8);
+		return value >= 1 && value <= 8 ? value : undefined;
+	}
+
+	return undefined;
+}
+
 export class ImagePageRenderer {
 	private fallback: FallbackDecoder | undefined;
 
@@ -39,11 +111,14 @@ export class ImagePageRenderer {
 
 		if (!needsResize && rotation === 0 && isEmbeddable(file)) {
 			const bytes = new Uint8Array(await file.arrayBuffer());
-			const bitmap = await this.decode(file);
-			const size = { width: bitmap.width, height: bitmap.height };
-			bitmap.close();
 			const format = extensionOf(file.name) === 'png' || file.type === 'image/png' ? 'png' : 'jpeg';
-			return { bytes, format, ...size };
+			// pdf-lib ignores EXIF orientation, so rotated JPEGs must go through the canvas path.
+			if (format !== 'jpeg' || jpegOrientation(bytes) === 1) {
+				const bitmap = await this.decode(file);
+				const size = { width: bitmap.width, height: bitmap.height };
+				bitmap.close();
+				return { bytes, format, ...size };
+			}
 		}
 
 		const bitmap = await this.decode(file);
