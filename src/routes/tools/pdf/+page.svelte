@@ -99,6 +99,7 @@
 			progress={processor.progress}
 			progressLabel={processor.progressLabel}
 			readyCount={processor.readyItems.length}
+			probingCount={processor.probingCount}
 			estimatedPages={processor.estimatedPages}
 			result={processor.result}
 			skipped={processor.skipped}
@@ -111,6 +112,7 @@
 		<SettingsCard
 			bind:settings={processor.settings}
 			hasImages={processor.items.some((item) => item.kind === 'image')}
+			disabled={processor.status === 'building'}
 		/>
 	{/if}
 </div>

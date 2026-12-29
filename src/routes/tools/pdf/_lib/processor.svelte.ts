@@ -33,8 +33,12 @@ export class PdfProcessor {
 		return this.items.filter((item) => item.status === 'ready');
 	}
 
+	get probingCount() {
+		return this.items.filter((item) => item.status === 'probing').length;
+	}
+
 	get canBuild() {
-		return this.readyItems.length > 0 && this.status !== 'building';
+		return this.readyItems.length > 0 && this.probingCount === 0 && this.status !== 'building';
 	}
 
 	/** Known page total; text pages only become known once built. */
@@ -44,6 +48,9 @@ export class PdfProcessor {
 
 	addFiles(files: FileList | ArrayLike<File> | null | undefined): string[] {
 		if (!files || files.length === 0) return [];
+		if (this.status === 'building') {
+			return ['Wait for the current build to finish before adding files.'];
+		}
 
 		const existingBytes = this.items.reduce((sum, item) => sum + item.size, 0);
 		const { accepted, rejected } = this.intake.filter(files, this.items.length, existingBytes);
@@ -72,6 +79,8 @@ export class PdfProcessor {
 
 		const token = ++this.buildToken;
 		const items = [...this.readyItems];
+		// Snapshot settings so a build's result and filename always match.
+		const settings = { ...this.settings };
 		this.status = 'building';
 		this.error = '';
 		this.skipped = [];
@@ -80,23 +89,19 @@ export class PdfProcessor {
 		this.progressLabel = `Building from ${items.length} ${items.length === 1 ? 'file' : 'files'}…`;
 
 		try {
-			const outcome = await this.builder.build(
-				items,
-				{ ...this.settings },
-				{
-					isCancelled: () => token !== this.buildToken,
-					onProgress: (progress) => {
-						if (token !== this.buildToken) return;
-						this.progress = progress.total > 0 ? progress.done / progress.total : 0;
-						this.progressLabel = `${progress.currentName} (${progress.done}/${progress.total})`;
-					}
+			const outcome = await this.builder.build(items, settings, {
+				isCancelled: () => token !== this.buildToken,
+				onProgress: (progress) => {
+					if (token !== this.buildToken) return;
+					this.progress = progress.total > 0 ? progress.done / progress.total : 0;
+					this.progressLabel = `${progress.currentName} (${progress.done}/${progress.total})`;
 				}
-			);
+			});
 
 			if (token !== this.buildToken) return;
 
 			const blob = new Blob([outcome.bytes], { type: 'application/pdf' });
-			const fileName = outputFileName(this.settings.title, items[0]?.name ?? 'elluzion-document.pdf');
+			const fileName = outputFileName(settings.title, items[0]?.name ?? 'elluzion-document.pdf');
 			this.result = {
 				blob,
 				url: URL.createObjectURL(blob),
@@ -200,6 +205,7 @@ export class PdfProcessor {
 		try {
 			if (item.kind === 'pdf') {
 				const { pages } = await PdfSourceReader.probe(item.file);
+				if (!this.hasItem(id)) return;
 				this.updateItem(id, {
 					status: 'ready',
 					pages,
@@ -207,6 +213,7 @@ export class PdfProcessor {
 				});
 			} else if (item.kind === 'image') {
 				const size = await this.prober.probe(item.file);
+				if (!this.hasItem(id)) return;
 				this.updateItem(id, {
 					status: 'ready',
 					width: size?.width,
@@ -216,11 +223,19 @@ export class PdfProcessor {
 						: `${sourceFormatLabel(item.file, 'image')} · ${formatBytes(item.size)}`
 				});
 			} else {
+				if (!this.hasItem(id)) return;
 				this.updateItem(id, { status: 'ready' });
 			}
+			this.invalidateResult();
 		} catch (probeError) {
+			if (!this.hasItem(id)) return;
 			this.updateItem(id, { status: 'error', error: friendlyPdfError(probeError) });
+			this.invalidateResult();
 		}
+	}
+
+	private hasItem(id: string) {
+		return this.items.some((item) => item.id === id);
 	}
 
 	private updateItem(id: string, patch: Partial<PdfSourceItem>) {
