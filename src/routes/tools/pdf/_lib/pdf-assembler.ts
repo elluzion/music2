@@ -47,8 +47,10 @@ export class PdfAssembler {
 
 		if (settings.pageSize === 'fit') {
 			const scale = Math.min(1, MAX_FIT_PAGE_EDGE / Math.max(embedded.width, embedded.height));
-			this.document.addPage([embedded.width * scale, embedded.height * scale]);
-			const page = this.document.getPage(this.pageCount - 1);
+			const page = this.document.addPage([embedded.width * scale, embedded.height * scale]);
+			// Transparent images (for example PNGs embedded byte-for-byte) still
+			// need the configured matte behind them on fit-mode pages.
+			this.fillMatte(page, settings);
 			page.drawImage(embedded, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
 			return;
 		}
