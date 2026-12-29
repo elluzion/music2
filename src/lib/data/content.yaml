@@ -13,6 +13,25 @@ socials:
   - platform: instagram
     href: https://instagram.com/elluzion.music
 releases:
+  - id: 67
+    title: CRITIC (Elluzion Remix)
+    permalink: critic-remix
+    genre: Drum & Bass
+    releaseDate: 2026-12-29
+    label: null
+    tempo: 160
+    key: C minor
+    artUrl: https://i1.sndcdn.com/artworks-NVgFnMiiBc9uvcYq-GMD0EQ-large.jpg
+    type: Remix
+    artists:
+      - thrown
+      - Elluzion
+    audioUrl: /tracks/critic-remix.mp3
+    hiddenBeforeRelease: true
+    streamLinks:
+      - https://soundcloud.com/elluzionmusic/critic
+      - https://youtu.be/ihBzgrOVJJo
+    downloads: []
   - id: 66
     title: YEAH (Elluzion Remix)
     permalink: yeah-remix
