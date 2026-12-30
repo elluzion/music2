@@ -25,6 +25,14 @@
 		@apply focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none;
 	}
 
+	/* Expands the touch target to 44px without changing the drawn switch. */
+	.theme-toggle::after {
+		content: '';
+		position: absolute;
+		inset: -12px 0;
+		border-radius: 9999px;
+	}
+
 	.theme-toggle:hover {
 		@apply border-secondary/60;
 	}

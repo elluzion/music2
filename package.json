@@ -19,7 +19,8 @@
 		"lint:fix": "oxlint --fix && oxfmt",
 		"format": "oxfmt",
 		"check:samples": "bun scripts/check-image-samples.ts",
-		"new-release": "bun scripts/new-release.ts"
+		"new-release": "bun scripts/new-release.ts",
+		"hash-password": "bun scripts/hash-password.ts"
 	},
 	"devDependencies": {
 		"@melt-ui/pp": "^0.3.2",

@@ -12,8 +12,15 @@
 
 	let { children }: { children: Snippet } = $props();
 
+	function isAdminPath(pathname: string | null | undefined) {
+		return pathname === '/admin' || (pathname?.startsWith('/admin/') ?? false);
+	}
+
+	const isAdmin = $derived(isAdminPath(page.url.pathname));
+
 	onNavigate((navigation) => {
 		if (navigation.shallow || !document.startViewTransition) return;
+		if (isAdminPath(page.url.pathname) || isAdminPath(navigation.to?.url.pathname)) return;
 
 		const root = document.documentElement;
 		const isBackNav = navigation.type === 'popstate' && navigation.delta !== undefined && navigation.delta < 0;
@@ -35,7 +42,9 @@
 
 	let lenis: Lenis | null = null;
 
-	onMount(() => {
+	$effect(() => {
+		if (isAdmin) return;
+
 		// Lenis scroll
 		const instance = new Lenis({
 			duration: 0.6,
@@ -49,6 +58,11 @@
 		}
 
 		requestAnimationFrame(raf);
+
+		return () => {
+			instance.destroy();
+			if (lenis === instance) lenis = null;
+		};
 	});
 
 	/** The first page stays covered until its fonts are ready. */
@@ -71,38 +85,42 @@
 	}
 </script>
 
-{#if page.url.pathname !== '/'}
-	<BackButton />
-{/if}
-<div class="page-wrapper">
+{#if isAdmin}
 	{@render children()}
-	<footer class="site-footer">
-		<p class="footer-text">
-			<ThemeToggle />
-			{#if commitUrl}
-				<a
-					class="underline-offset-2 hover:underline"
-					href={commitUrl}
-					target="_blank"
-					rel="noreferrer"
-					title="Version {__APP_VERSION__}, commit {__APP_COMMIT__}"
-				>
-					v{__APP_VERSION__} · {__APP_COMMIT__}
-				</a>
-			{:else}
-				<span title="Version {__APP_VERSION__}">v{__APP_VERSION__} · {__APP_COMMIT__}</span>
-			{/if}
-			{#if page.url.pathname !== '/tools'}
-				<span aria-hidden="true">•</span>
-				<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
-			{/if}
-		</p>
-	</footer>
-</div>
+{:else}
+	{#if page.url.pathname !== '/'}
+		<BackButton />
+	{/if}
+	<div class="page-wrapper">
+		{@render children()}
+		<footer class="site-footer">
+			<p class="footer-text">
+				<ThemeToggle />
+				{#if commitUrl}
+					<a
+						class="underline-offset-2 hover:underline"
+						href={commitUrl}
+						target="_blank"
+						rel="noreferrer"
+						title="Version {__APP_VERSION__}, commit {__APP_COMMIT__}"
+					>
+						v{__APP_VERSION__} · {__APP_COMMIT__}
+					</a>
+				{:else}
+					<span title="Version {__APP_VERSION__}">v{__APP_VERSION__} · {__APP_COMMIT__}</span>
+				{/if}
+				{#if page.url.pathname !== '/tools'}
+					<span aria-hidden="true">•</span>
+					<a class="underline-offset-2 hover:underline" href="/tools">tools &gt;&gt;</a>
+				{/if}
+			</p>
+		</footer>
+	</div>
 
-<Player />
-<PageLoader {busy} />
-<Scrollbar onscroll={scrollPage} />
+	<Player />
+	<PageLoader {busy} />
+	<Scrollbar onscroll={scrollPage} />
+{/if}
 
 <style lang="postcss">
 	@reference '../app.css';
