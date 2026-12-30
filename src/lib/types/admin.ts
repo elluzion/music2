@@ -17,7 +17,7 @@ export type ReleaseFormValues = {
 	downloads: AdminDownloadValues[];
 };
 
-export type ReleaseStatus = 'published' | 'scheduled' | 'hidden';
+export type ReleaseStatus = 'published' | 'scheduled';
 
 export type AdminSocialValues = { platform: string; href: string };
 

@@ -6,8 +6,8 @@
 
 	const links = [
 		{ href: '/admin', label: 'Releases' },
-		{ href: '/admin/releases/new', label: 'New release' },
-		{ href: '/admin/settings', label: 'Site settings' }
+		{ href: '/admin/releases/new', label: 'New', ariaLabel: 'New release' },
+		{ href: '/admin/settings', label: 'Settings' }
 	];
 
 	function isActive(href: string) {
@@ -17,13 +17,16 @@
 	}
 </script>
 
-<nav class="flex flex-wrap items-center gap-2" aria-label="Admin">
+<nav class="flex flex-wrap items-center gap-1.5" aria-label="Admin">
 	{#each links as link (link.href)}
 		<a
 			href={link.href}
-			class="rounded-lg px-3 py-2 font-mono text-xs font-bold uppercase transition-colors {isActive(link.href)
-				? 'bg-primary text-onPrimary'
-				: 'bg-surface text-secondary hover:text-onSurface'}"
+			aria-label={link.ariaLabel}
+			class="inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none {isActive(
+				link.href
+			)
+				? 'bg-surface text-onSurface'
+				: 'text-onSurface/75 hover:bg-surface/60 hover:text-onSurface'}"
 			aria-current={isActive(link.href) ? 'page' : undefined}
 		>
 			{link.label}
@@ -32,7 +35,7 @@
 	<form method="POST" action="/admin/logout" class="ml-auto">
 		<button
 			type="submit"
-			class="cursor-pointer rounded-lg bg-surface px-3 py-2 font-mono text-xs font-bold text-secondary uppercase hover:text-onSurface"
+			class="inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-sm font-medium text-onSurface/75 transition-colors hover:bg-surface/60 hover:text-onSurface focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
 		>
 			Log out
 		</button>
