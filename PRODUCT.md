@@ -37,8 +37,8 @@ Visitors mostly arrive on phones from Instagram, SoundCloud, YouTube and other s
 - Image studio converts camera RAW (LibRaw in WebAssembly) and common images to JPG, PNG, WebP or AVIF, compresses by quality or target file size, and resizes by long edge or percent. Encoding runs in a Web Worker, batches export as a ZIP, and the selected image can be compared against the original. Files never leave the device.
 - PDF builder merges PDFs, turns images (including HEIC/TIFF via the image studio's fallback decoders) and plain text into pages, and combines all three in a user-set order with per-file rotation. Pages keep their own size by default or are normalized onto A4/Letter; images can be resized and re-encoded at a chosen quality. Password-protected PDFs are rejected with a reason. Files never leave the device.
 - An Instagram reel route redirects to the reel's media and exposes embed/preview metadata.
-- No accounts, database, CMS, payments, comments or server-side user data.
-- All content — releases, stream links, downloads, socials and the playlist URL — is edited only in `src/lib/data/content.yaml`; no environment variables are required.
+- No public accounts, database, CMS, payments, comments or server-side user data. A single-owner admin panel at `/admin` (optional env vars, fails closed when unconfigured) manages releases, settings and preview MP3s against the YAML content file on a persistent filesystem.
+- All content — releases, stream links, downloads, socials and the playlist URL — lives in `src/lib/data/content.yaml` and can be edited there or through `/admin`; no environment variables are required for the public site.
 - Artwork is hotlinked from SoundCloud CDN URLs at several sizes, so display depends on those URLs staying valid.
 
 ## Brand Commitments

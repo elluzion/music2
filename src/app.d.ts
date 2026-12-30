@@ -8,7 +8,10 @@ declare global {
 
 	namespace App {
 		// interface Error {}
-		// interface Locals {}
+		interface Locals {
+			/** Set by hooks.server.ts for authenticated requests under `/admin`. */
+			admin: { exp: number } | null;
+		}
 		// interface PageData {}
 		// interface PageState {}
 		// interface Platform {}

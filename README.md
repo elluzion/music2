@@ -17,8 +17,36 @@ bun run dev --open
 ## Content
 
 All releases, streaming/download links and social profiles live in
-[`src/lib/data/content.yaml`](src/lib/data/content.yaml). Edit that file to
-update the site; no database or environment variables are required.
+[`src/lib/data/content.yaml`](src/lib/data/content.yaml). Edit that file or use
+the private admin panel at `/admin`; the public site still requires no
+database or environment variables.
+
+### Admin panel (`/admin`)
+
+Set two server-only environment variables to unlock the admin:
+
+```bash
+# prints an ADMIN_PASSWORD_HASH value for the password you pass
+bun run hash-password "your-password"
+# any long random string, e.g.
+openssl rand -hex 32
+```
+
+```bash
+ADMIN_PASSWORD_HASH="scrypt$..." SESSION_SECRET="..." bun run dev
+```
+
+If either variable is missing or malformed, `/admin` stays locked with a setup
+message while the public site keeps working. The panel edits
+`src/lib/data/content.yaml`, can replace preview MP3s under
+`static/tracks/<permalink>.mp3`, and includes "Find links" to auto-discover
+streaming links server-side (Songlink expansion works when `SONG_LINK_API_KEY`
+is set; Spotify/SoundCloud search when `SPOTIFY_CLIENT_ID`/
+`SPOTIFY_CLIENT_SECRET` or `SOUNDCLOUD_CLIENT_ID` are set).
+
+Writes need a persistent filesystem (single-node deploy or a local/git flow);
+on a read-only/serverless host the panel cannot persist files — content edits
+still go through `content.yaml` and a deploy.
 
 ## Adding a release
 
